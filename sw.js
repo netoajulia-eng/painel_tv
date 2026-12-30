@@ -1,9 +1,9 @@
 'use strict';
 // Version the cache whenever the static package changes.
 const PREFIX = 'painel-tv-pwa:' + self.registration.scope + ':';
-const CACHE = PREFIX + '6.2.0';
+const CACHE = PREFIX + '6.3.0';
 const ROOT = new URL('./', self.registration.scope);
-const STATIC = ['index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
+const STATIC = ['index.html', 'local-worker.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 const ASSETS = new Set(STATIC.map(path => new URL(path, ROOT).href));
 const INDEX = new URL('index.html', ROOT).href;
 

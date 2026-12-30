@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- CSP protege o script único contra injeção de scripts inline. Ao alterar o JavaScript, recalcule o SHA-256 do conteúdo entre <script> e </script>. -->
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1nQd1fjTRaseZNUw9c87aaXrkh7oHot5JS4x2CR/vyA='; style-src 'unsafe-inline'; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Qz1khvJ4ye7CFSmfJQ/1w9XKP1dCeJDDD3AYxIuoSNI='; style-src 'unsafe-inline'; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="theme-color" content="#101211">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Painel TV">
-<title>Painel TV & Robô | Hybrid Engine</title>
+<title>Painel TV & Robô | Hybrid Local</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -171,14 +171,15 @@ footer strong{letter-spacing:1.2px;color:var(--accent);font-size:11px}
 .source-row button{flex-shrink:0}.top-gap{margin-top:12px}.repo-box{margin-top:0}.repo-name{font-size:13px;color:var(--text);font-weight:700;margin:4px 0}.token-field input{width:100%;background:var(--well);color:var(--text);border:1px solid #333c35;border-radius:10px;padding:12px;outline:none}
 @media(max-width:400px){.source-row{align-items:stretch;flex-direction:column}.source-row button{align-self:flex-end}.section-header>.caption{max-width:49%;text-align:right}}
 .hybrid-card{margin-bottom:22px}.hybrid-card>.caption{margin-bottom:12px}.hybrid-metrics{margin-top:14px}.hybrid-card details{margin-top:12px}
+.local-progress{margin-top:14px}.local-progress progress{display:block;width:100%;height:10px;accent-color:var(--jade);margin-bottom:8px}.local-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:680px){.local-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <header class="topbar">
  <div class="top-inner">
-  <div class="brand"><div class="brand-mark">TV</div><div><strong>PAINEL TV &amp; ROBÔ</strong><small>High Capacity · Hybrid</small></div></div>
-  <nav class="nav" aria-label="Navegação principal"><a href="#inicio">Visão geral</a><a href="#operacoes">Operações</a><a href="#fontes">Fontes</a><a href="#configuracoes">Configurações</a></nav>
-  <div class="top-actions"><span class="version">v6.2.0</span><a class="status-chip" id="connection" href="#configuracoes"><span class="dot"></span><span id="connectionText">Não conectado</span></a></div>
+  <div class="brand"><div class="brand-mark">TV</div><div><strong>PAINEL TV &amp; ROBÔ</strong><small>Hybrid · Local</small></div></div>
+  <nav class="nav" aria-label="Navegação principal"><a href="#inicio">Visão geral</a><a href="#analise-local">Importar M3U</a><a href="#operacoes">Operações</a><a href="#fontes">Fontes</a><a href="#configuracoes">Configurações</a></nav>
+  <div class="top-actions"><span class="version">v6.3.0</span><a class="status-chip" id="connection" href="#configuracoes"><span class="dot"></span><span id="connectionText">Não conectado</span></a></div>
  </div>
 </header>
 <main class="container" id="inicio">
@@ -190,6 +191,36 @@ footer strong{letter-spacing:1.2px;color:var(--accent);font-size:11px}
   <div><strong>Painel TV no seu celular</strong><p id="pwaStatus">Adicione o aplicativo à tela inicial para acesso rápido.</p><p id="pwaInstructions" hidden>Android: abra o menu ⋮ do Chrome e escolha Instalar aplicativo. iPhone: no Safari, Compartilhar → Adicionar à Tela de Início.</p></div>
   <button type="button" class="btn btn-green" id="pwaInstallBtn">Instalar aplicativo</button>
  </aside>
+ <section class="card hybrid-card" id="analise-local" aria-labelledby="localTitle">
+  <div class="section-header"><h2 id="localTitle">Importar arquivo M3U</h2><span id="localStatus" class="status-chip">Local</span></div>
+  <p class="caption">Analise um arquivo de lista já obtido de forma autorizada. A leitura acontece neste dispositivo, sem enviar a lista ao GitHub e sem testar a reprodução.</p>
+  <label class="check top-gap"><input type="checkbox" id="localAuth"><span>Confirmo que tenho autorização para analisar este arquivo.</span></label>
+  <input type="file" id="localFile" accept=".m3u,.m3u8,.txt,audio/x-mpegurl,application/vnd.apple.mpegurl,text/plain" hidden>
+  <div class="form-actions"><button class="btn btn-primary" type="button" id="localChoose" disabled>Selecionar arquivo M3U</button><button class="btn btn-outline" type="button" id="localCancel" hidden>Cancelar</button></div>
+  <div id="localProgress" class="local-progress" hidden><progress max="100" value="0" id="localBar"></progress><p id="localProgressText" class="caption" aria-live="polite">Preparando leitura...</p></div>
+  <div id="localMessage" class="notice" role="status"></div>
+  <div id="localResult" hidden>
+   <div class="metrics hybrid-metrics local-metrics">
+    <article class="metric"><div class="metric-top">Canais de TV <span class="metric-symbol">▣</span></div><div class="metric-value" id="localLive">—</div><small>URLs classificadas</small></article>
+    <article class="metric"><div class="metric-top">Rádios <span class="metric-symbol">♫</span></div><div class="metric-value" id="localRadio">—</div><small>Identificação estimada</small></article>
+    <article class="metric"><div class="metric-top">Filmes <span class="metric-symbol">▶</span></div><div class="metric-value" id="localMovies">—</div><small>Itens de VOD</small></article>
+    <article class="metric"><div class="metric-top">Séries e animes <span class="metric-symbol">▤</span></div><div class="metric-value" id="localSeries">—</div><small>Itens, não títulos</small></article>
+    <article class="metric"><div class="metric-top">Itens restritos <span class="metric-symbol">18+</span></div><div class="metric-value" id="localRestricted">—</div><small>Classificados à parte</small></article>
+    <article class="metric"><div class="metric-top">Sem classificação <span class="metric-symbol">?</span></div><div class="metric-value" id="localUnknown">—</div><small>Sem evidência suficiente</small></article>
+   </div>
+   <div class="summary-box">
+    <div class="summary-line"><strong id="localTotal">—</strong> entradas únicas · <strong id="localDuplicates">—</strong> duplicatas</div>
+    <div class="summary-line"><strong id="localTVTitles">—</strong> títulos de canais estimados</div>
+    <div class="summary-line"><strong id="localMovieTitles">—</strong> títulos de filmes estimados</div>
+    <div class="summary-line"><strong id="localSeriesTitles">—</strong> séries identificadas pelo título · <strong id="localEpisodes">—</strong> episódios</div>
+    <p class="caption" id="localSize">—</p>
+    <p class="caption" id="localCompare"></p>
+   </div>
+   <details><summary>Diagnóstico local</summary><div class="summary-box" id="localDetails"></div></details>
+   <div class="form-actions"><button class="btn btn-outline" id="localCopy" type="button">Copiar relatório</button><button class="btn btn-danger" id="localClear" type="button">Limpar resultado</button></div>
+   <p class="hint">Contagens aproximadas por URL e título. O relatório copiado contém apenas números, sem nomes, links, senhas ou tokens.</p>
+  </div>
+ </section>
  <section class="card hybrid-card" aria-labelledby="apiTitle">
   <div class="section-header"><h2 id="apiTitle">Catálogo estruturado · API</h2><span id="apiStatus" class="status-chip">Aguardando consulta</span></div>
   <p class="caption" id="apiHint">Execute o núcleo 6.2.0 para consultar fontes Xtream autorizadas via HTTPS.</p>
@@ -265,7 +296,7 @@ footer strong{letter-spacing:1.2px;color:var(--accent);font-size:11px}
    </section>
   </div>
  </div>
- <footer><span>Painel TV &amp; Robô · v6.2.0 Hybrid Engine</span><span>Desenvolvido por <strong>CYBER N3T0</strong></span></footer>
+ <footer><span>Painel TV &amp; Robô · v6.3.0 Hybrid Local</span><span>Desenvolvido por <strong>CYBER N3T0</strong></span></footer>
 </main>
 <script>
 'use strict';
@@ -289,6 +320,70 @@ const statusLabels={adicionada:'Adicionada',duplicada:'Duplicada',rejeitada:'Rej
 function describeReason(value){const code=String(value||'');return reasonLabels[code]||(/^http_\d{3}$/.test(code)?'HTTP '+code.slice(5):'Indisponível');}
 function element(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=String(text);return e;}
 function notice(id,type,message){const e=$(id);e.className='notice'+(type?' '+type:'');e.textContent=message||'';}
+let localWorker=null,localReport=null,remoteM3U=null;
+const localErrorLabels={arquivo_vazio:'O arquivo está vazio.',formato_m3u_invalido:'O arquivo não começa com um cabeçalho M3U válido.',manifesto_hls_nao_catalogo:'Este arquivo é um manifesto HLS de reprodução, não um catálogo de conteúdos.',nenhuma_entrada_valida:'Nenhuma entrada de catálogo com metadados válidos foi identificada.',falha_leitura:'Não foi possível ler o arquivo local.'};
+function localStatus(label,style=''){$('localStatus').textContent=label;$('localStatus').className='status-chip'+(style?' '+style:'');}
+function localButtons(){
+ $('localChoose').disabled=!!localWorker||!$('localAuth').checked;
+ $('localAuth').disabled=!!localWorker;
+ $('localCancel').hidden=!localWorker;
+}
+function clearLocal(){
+ if(localWorker){localWorker.terminate();localWorker=null;}
+ $('localFile').value='';localReport=null;$('localResult').hidden=true;$('localProgress').hidden=true;
+ $('localBar').value=0;localStatus('Local');notice('localMessage','','');localButtons();
+}
+function localComparison(){
+ if(!localReport)return;
+ $('localCompare').textContent=remoteM3U?'Catálogo M3U remoto: '+fmt(remoteM3U.total)+' entradas · TV/rádio: '+fmt(remoteM3U.aovivo)+'. Os arquivos e critérios de classificação podem diferir.':'Catálogo M3U remoto integral não disponível para comparação.';
+}
+function finishLocal(r){
+ localReport=r;
+ const c=r.contagens||{};
+ for(const [id,key] of [['localLive','aovivo'],['localRadio','radios'],['localMovies','filmes'],['localSeries','series'],['localRestricted','restritos'],['localUnknown','nao_classificado']])$(id).textContent=fmt(c[key]);
+ for(const [id,key] of [['localTotal','total'],['localDuplicates','duplicatas'],['localTVTitles','titulos_tv_estimados'],['localMovieTitles','titulos_filmes_estimados'],['localSeriesTitles','titulos_series_identificados'],['localEpisodes','episodios_identificados']])$(id).textContent=fmt(r[key]);
+ $('localSize').textContent=(r.bytes_lidos/1048576).toLocaleString('pt-BR',{maximumFractionDigits:1})+' MiB lidos · até 500 mil entradas por análise';
+ const details=$('localDetails');details.replaceChildren();
+ for(const [label,val] of [['Rotas de TV',r.rotas?.aovivo],['Rotas de rádio',r.rotas?.radios],['Rotas de filmes',r.rotas?.filmes],['Rotas de séries',r.rotas?.series],['Rotas sem indicador',r.rotas?.sem_indicador],['Conflitos entre rota e tipo',r.conflitos_rota_tipo],['Ignoradas sem metadados',r.ignoradas_sem_metadados],['URLs inválidas ou não suportadas',r.ignoradas_url_invalida],['Linhas excessivamente longas',r.linhas_longas],['Linhas com codificação inválida',r.linhas_com_codificacao_invalida]])details.append(element('div','summary-line',label+': '+fmt(val)));
+ $('localResult').hidden=false;localComparison();localStatus(r.parcial?'Parcial':'Analisado',r.parcial?'warn':'ok');
+ const why=r.motivo_limite==='limite_entradas'?' Limite de 500 mil entradas atingido.':r.motivo_limite==='limite_bytes'?' Limite de 512 MiB atingido.':'';
+ notice('localMessage',r.parcial?'warn':'ok',r.parcial?'Leitura parcial; as contagens podem estar incompletas.'+why:'Análise local concluída. Nenhum arquivo ou link foi enviado.');
+}
+function startLocal(file){
+ if(!file||!$('localAuth').checked||localWorker)return;
+ clearLocal();
+ if(typeof Worker==='undefined'){notice('localMessage','err','Este navegador não oferece suporte ao analisador local.');return;}
+ let worker;
+ try{worker=new Worker('./local-worker.js');}catch{notice('localMessage','err','Não foi possível iniciar a análise. Atualize o aplicativo e tente novamente.');return;}
+ localWorker=worker;localStatus('Analisando','warn');$('localProgress').hidden=false;$('localProgressText').textContent='Preparando leitura...';localButtons();
+ const stop=()=>{if(localWorker!==worker)return false;worker.terminate();localWorker=null;$('localProgress').hidden=true;localButtons();return true;};
+ worker.onmessage=e=>{
+  if(localWorker!==worker)return;
+  const m=e.data||{};
+  if(m.type==='progress'){
+   $('localBar').value=m.size?Math.min(100,100*m.bytes/m.size):0;
+   $('localProgressText').textContent=fmt(m.total)+' entradas identificadas · '+(m.bytes/1048576).toLocaleString('pt-BR',{maximumFractionDigits:1})+' MiB lidos';
+  }else if(m.type==='done'){
+   if(stop())finishLocal(m.result);
+  }else if(m.type==='error'){
+   if(stop()){localStatus('Falha','err');notice('localMessage','err',localErrorLabels[m.code]||'Não foi possível concluir a análise.');}
+  }
+ };
+ worker.onerror=()=>{if(stop()){localStatus('Falha','err');notice('localMessage','err','O analisador não pôde ser carregado. Confira se local-worker.js foi publicado junto com o aplicativo.');}};
+ try{worker.postMessage({file});}catch{if(stop()){localStatus('Falha','err');notice('localMessage','err','Não foi possível abrir este arquivo.');}}
+}
+$('localAuth').addEventListener('change',localButtons);
+$('localChoose').addEventListener('click',()=>{if(!localWorker&&$('localAuth').checked)$('localFile').click();});
+$('localFile').addEventListener('change',()=>{const file=$('localFile').files?.[0];$('localFile').value='';if(file)startLocal(file);});
+$('localCancel').addEventListener('click',()=>{clearLocal();notice('localMessage','info','Análise cancelada. Nenhum dado foi enviado.');});
+$('localClear').addEventListener('click',clearLocal);
+$('localCopy').addEventListener('click',async()=>{
+ if(!localReport)return;
+ try{await navigator.clipboard.writeText(JSON.stringify(localReport,null,2));notice('localMessage','ok','Relatório agregado copiado. Nenhum link ou credencial incluído.');}
+ catch{notice('localMessage','warn','Não foi possível copiar. Você pode enviar uma captura dos totais e do diagnóstico.');}
+});
+localButtons();
+
 function authStatus(type,label){$('connection').className='status-chip'+(type?' '+type:'');$('connectionText').textContent=label;}
 function updateButtons(){const blocked=!authorized||busy||activeRuns||Date.now()<cooldownUntil;$('runBtn').disabled=blocked;$('addBtn').disabled=blocked||!$('sourceAuth').checked;$('refreshBtn').disabled=busy;$('runsRefresh').disabled=busy;for(const btn of document.querySelectorAll('.remove-source'))btn.disabled=blocked;}
 function clearPoll(){for(const id of pollTimers)clearTimeout(id);pollTimers=[];}
@@ -319,6 +414,7 @@ function renderHybrid(h){
 }
 
 function resetCatalog(){
+ remoteM3U=null;localComparison();
  renderHybrid(null);
  for(const id of ['qtdCanais','qtdAdultos','qtdFilmes','qtdSeries','totalCount','duplicateCount','unknownCount','seriesTitles','episodeCount','internalCount','capacityCount','coreVersion','sourcesCount','healthCount','responding','failed','inconclusive'])$(id).textContent='—';
  $('lastUpdate').textContent='Última execução: —';$('sourceHealth').textContent='Conecte-se para consultar.';$('healthText').textContent='Até 20 URLs por execução. Resposta HTTP não confirma reprodução.';$('sourceReport').textContent='Nenhum relatório carregado.';$('changesBox').hidden=true;$('runsList').replaceChildren(element('p','empty','Conecte o token para consultar o histórico.'));$('registeredList').replaceChildren(element('p','empty','Conecte-se para consultar.'));currentUrls=[];activeRuns=false;notice('catalogWarning','','');
@@ -338,6 +434,7 @@ async function api(path,auth,options={}){
 }
 function renderCatalog(data){
  if(!data||data.schema!==1||!data.contagens||!data.fontes||!data.saude)throw new Error('Formato de catálogo incompatível.');
+ remoteM3U=!data.parcial&&Number(data.fontes.ativas)>0?{total:data.total,aovivo:data.contagens.aovivo}:null;localComparison();
  renderHybrid(data.api_xtream);
  $('qtdCanais').textContent=fmt(data.contagens.aovivo);
  $('qtdAdultos').textContent=fmt(data.contagens.restritos);
@@ -400,7 +497,7 @@ async function refresh({quiet=false}={}){
   $('heroStatus').textContent='Não foi possível consultar todas as áreas do núcleo.';
   const first=results.find(x=>x.status==='rejected');notice('tokenMessage','err',first?.reason?.message||'Verifique as permissões do token.');
   // Erase previous private data whenever authentication fails or a query is not current.
-  if(!catalogOK){renderHybrid(null);for(const id of ['qtdCanais','qtdAdultos','qtdFilmes','qtdSeries','totalCount','duplicateCount','unknownCount','seriesTitles','episodeCount','internalCount','capacityCount','coreVersion','sourcesCount','healthCount','responding','failed','inconclusive'])$(id).textContent='—';$('lastUpdate').textContent='Última execução: —';$('sourceHealth').textContent='Relatório indisponível.';$('healthText').textContent='Consulta indisponível.';$('sourceReport').textContent='Relatório indisponível.';$('changesBox').hidden=true;notice('catalogWarning','','');}
+  if(!catalogOK){remoteM3U=null;localComparison();renderHybrid(null);for(const id of ['qtdCanais','qtdAdultos','qtdFilmes','qtdSeries','totalCount','duplicateCount','unknownCount','seriesTitles','episodeCount','internalCount','capacityCount','coreVersion','sourcesCount','healthCount','responding','failed','inconclusive'])$(id).textContent='—';$('lastUpdate').textContent='Última execução: —';$('sourceHealth').textContent='Relatório indisponível.';$('healthText').textContent='Consulta indisponível.';$('sourceReport').textContent='Relatório indisponível.';$('changesBox').hidden=true;notice('catalogWarning','','');}
   if(!sourceOK){currentUrls=[];$('registeredList').replaceChildren(element('p','empty','Lista indisponível.'));}
   if(!runsOK){activeRuns=false;$('runsList').replaceChildren(element('p','empty','Histórico indisponível.'));}
  }
