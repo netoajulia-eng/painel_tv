@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- CSP protege o script único contra injeção de scripts inline. Ao alterar o JavaScript, recalcule o SHA-256 do conteúdo entre <script> e </script>. -->
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H3xnanhSlJthXybXS7iLwwpW4AvSpaKYd4fpJy63Gzs='; style-src 'unsafe-inline'; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XXJtGmOKkwr+efec2jkEN0B+VP109FmAIyRHLDaxQK8='; style-src 'unsafe-inline'; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="theme-color" content="#101211">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Painel TV">
-<title>Painel TV & Robô | Smart Monitor</title>
+<title>Painel TV & Robô | Multi Source</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -184,14 +184,33 @@ footer strong{letter-spacing:1.2px;color:var(--accent);font-size:11px}
 .monitor-delta .ok{color:var(--jade)}.monitor-delta .err{color:var(--error)}
 #monitorData[hidden]{display:none!important}
 @media(max-width:680px){.monitor-grid{grid-template-columns:1fr}}
+
+.multi-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.multi-summary article{background:var(--well);padding:12px 9px;border:1px solid var(--line);border-radius:10px;min-width:0}
+.multi-summary small{display:block;line-height:1.3;min-height:2.6em}
+.multi-summary strong{font-size:clamp(19px,5vw,26px);display:block;color:var(--jade);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.multi-filter{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;color:var(--muted)}
+.multi-filter select{max-width:55%;background:var(--well);color:var(--text);padding:9px;border:1px solid var(--line);border-radius:8px}
+.multi-list{display:grid;gap:10px}
+.multi-source{margin:0!important;background:var(--well);border-radius:12px;border:1px solid var(--line);padding:0 12px}
+.multi-source-summary{display:flex;gap:9px;align-items:center;justify-content:space-between;list-style:none;padding:12px 0;color:var(--text);cursor:pointer}
+.multi-source-summary::-webkit-details-marker{display:none}
+.multi-source-summary>div{min-width:0;overflow-wrap:anywhere}
+.multi-source-summary strong,.multi-source-summary .caption{display:block}
+.multi-source-summary::after{content:'›';color:var(--jade);font-size:20px}
+.multi-source[open] .multi-source-summary::after{transform:rotate(90deg)}
+.multi-source-body{border-top:1px solid var(--line);padding:12px 0}
+.multi-source-body .health-summary{margin-top:8px}
+#multiData[hidden]{display:none!important}
+@media(max-width:350px){.multi-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.multi-summary article:last-child{grid-column:1/-1}.multi-source-summary{gap:6px}.multi-source-summary .status-chip{font-size:10px}}
 </style>
 </head>
 <body>
 <header class="topbar">
  <div class="top-inner">
-  <div class="brand"><div class="brand-mark">TV</div><div><strong>PAINEL TV &amp; ROBÔ</strong><small>Smart Monitor</small></div></div>
-  <nav class="nav" aria-label="Navegação principal"><a href="#inicio">Visão geral</a><a href="#monitor">Monitor</a><a href="#analise-local">Importar M3U</a><a href="#operacoes">Operações</a><a href="#fontes">Fontes</a><a href="#configuracoes">Configurações</a></nav>
-  <div class="top-actions"><span class="version">v6.4.0</span><a class="status-chip" id="connection" href="#configuracoes"><span class="dot"></span><span id="connectionText">Não conectado</span></a></div>
+  <div class="brand"><div class="brand-mark">TV</div><div><strong>PAINEL TV &amp; ROBÔ</strong><small>Multi Source</small></div></div>
+  <nav class="nav" aria-label="Navegação principal"><a href="#inicio">Visão geral</a><a href="#multi-source">Fontes</a><a href="#monitor">Monitor</a><a href="#analise-local">Importar M3U</a><a href="#operacoes">Operações</a><a href="#fontes">Gerenciar</a><a href="#configuracoes">Configurações</a></nav>
+  <div class="top-actions"><span class="version">v6.5.0</span><a class="status-chip" id="connection" href="#configuracoes"><span class="dot"></span><span id="connectionText">Não conectado</span></a></div>
  </div>
 </header>
 <main class="container" id="inicio">
@@ -203,6 +222,24 @@ footer strong{letter-spacing:1.2px;color:var(--accent);font-size:11px}
   <div><strong>Painel TV no seu celular</strong><p id="pwaStatus">Adicione o aplicativo à tela inicial para acesso rápido.</p><p id="pwaInstructions" hidden>Android: abra o menu ⋮ do Chrome e escolha Instalar aplicativo. iPhone: no Safari, Compartilhar → Adicionar à Tela de Início.</p></div>
   <button type="button" class="btn btn-green" id="pwaInstallBtn">Instalar aplicativo</button>
  </aside>
+ <section class="card hybrid-card" id="multi-source" aria-labelledby="multiTitle">
+  <div class="section-header"><h2 id="multiTitle">Diagnóstico por fonte</h2><span id="multiStatus" class="status-chip">Aguardando</span></div>
+  <p id="multiHint" class="caption">Conecte-se para consultar.</p>
+  <div id="multiData" hidden>
+   <div class="multi-summary">
+    <article><small>Fontes no relatório</small><strong id="multiCount">—</strong></article>
+    <article><small>M3U completas</small><strong id="multiComplete">—</strong></article>
+    <article><small>URLs compartilhadas</small><strong id="multiShared">—</strong></article>
+   </div>
+   <div id="multiWarning" class="notice" role="status"></div>
+   <div class="multi-filter"><label for="multiFilter">Exibir fontes</label><select id="multiFilter"><option value="todas">Todas</option><option value="completas">Sem alertas</option><option value="atencao">Com alertas</option></select></div>
+   <div class="multi-list" id="multiList"></div>
+   <details><summary>URLs em comum por par de fontes</summary><div class="summary-box" id="multiPairs"></div><p class="hint">Compara somente URLs idênticas. O mesmo conteúdo com URLs diferentes não é detectado. Uma URL em três fontes entra em três pares, mas somente uma vez no total compartilhado.</p></details>
+   <p class="caption top-gap">A API soma IDs por conta; não deduplica conteúdos entre contas diferentes. Contagens M3U e API permanecem independentes.</p>
+  </div>
+  <div class="divider"></div>
+  <a href="#fontes" class="btn btn-outline btn-full">Gerenciar fontes autorizadas</a>
+ </section>
  <section class="card hybrid-card" id="monitor" aria-labelledby="monitorTitle">
   <div class="section-header"><h2 id="monitorTitle">Monitoramento do catálogo</h2><span class="status-chip" id="monitorStatus">Aguardando</span></div>
   <p class="caption" id="monitorIntro">Conecte-se para consultar.</p>
@@ -248,7 +285,7 @@ footer strong{letter-spacing:1.2px;color:var(--accent);font-size:11px}
  </section>
  <section class="card hybrid-card" aria-labelledby="apiTitle">
   <div class="section-header"><h2 id="apiTitle">Catálogo estruturado · API</h2><span id="apiStatus" class="status-chip">Aguardando consulta</span></div>
-  <p class="caption" id="apiHint">Execute o núcleo 6.2.0 para consultar fontes Xtream autorizadas via HTTPS.</p>
+  <p class="caption" id="apiHint">Execute o núcleo 6.5.0 para consultar fontes Xtream autorizadas via HTTPS.</p>
   <div class="metrics hybrid-metrics">
    <article class="metric"><div class="metric-top">Canais de TV <span class="metric-symbol">▣</span></div><div class="metric-value" id="apiLive">—</div><small>Itens de TV na API</small></article>
    <article class="metric"><div class="metric-top">Rádios <span class="metric-symbol">♫</span></div><div class="metric-value" id="apiRadio">—</div><small>Identificados por metadados</small></article>
@@ -305,6 +342,7 @@ footer strong{letter-spacing:1.2px;color:var(--accent);font-size:11px}
     <p class="hint">Não cole URLs com senhas, tokens, parâmetros ou credenciais no caminho. O núcleo tenta a API Xtream somente para links HTTPS get.php autorizados no segredo. Para fontes sigilosas autorizadas, configure o segredo <strong>M3U_URLS</strong> em <a href="https://github.com/netoajulia-eng/painel_tv_core/settings/secrets/actions" target="_blank" rel="noopener noreferrer">Actions Secrets</a>.</p>
     <div class="notice" id="sourceMessage" role="status"></div>
     <div class="summary-box" id="changesBox" hidden><strong>Últimas alterações de fontes</strong><div id="changesList"></div></div>
+    <div class="summary-box top-gap"><strong>Fontes sigilosas</strong><p class="hint">Uma URL HTTPS autorizada por linha em M3U_URLS. A lista atual continua válida sem alterações. Opcionalmente, prefixe cada fonte com um código fixo F01 a F20 seguido de | para preservar seu histórico individual. Não reutilize o código para uma lista diferente.</p><a href="https://github.com/netoajulia-eng/painel_tv_core/settings/secrets/actions" target="_blank" rel="noopener noreferrer">Abrir Actions Secrets</a></div>
     <div class="divider"></div><h3>Fontes públicas cadastradas</h3><p class="hint">As fontes sigilosas não são exibidas nesta lista.</p><div id="registeredList"><p class="empty">Conecte-se para consultar.</p></div>
    </section>
    <section class="card" id="configuracoes" aria-labelledby="configTitle"><div class="card-head"><div><h2 id="configTitle">Configurações de acesso</h2><p>Acesso limitado ao seu próprio repositório privado.</p></div><span class="card-icon">⌑</span></div>
@@ -321,7 +359,7 @@ footer strong{letter-spacing:1.2px;color:var(--accent);font-size:11px}
    </section>
   </div>
  </div>
- <footer><span>Painel TV &amp; Robô · v6.4.0 Smart Monitor</span><span>Desenvolvido por <strong>CYBER N3T0</strong></span></footer>
+ <footer><span>Painel TV &amp; Robô · v6.5.0 Multi Source</span><span>Desenvolvido por <strong>CYBER N3T0</strong></span></footer>
 </main>
 <script>
 'use strict';
@@ -418,7 +456,7 @@ function renderHybrid(h){
  const state=h?.status;
  const labels={ok:'API consultada',parcial:'Consulta parcial',indisponivel:'API indisponível',sem_fontes_compativeis:'Sem fonte Xtream'};
  const status=$('apiStatus');status.textContent=labels[state]||'Aguardando consulta';status.className='status-chip'+(state==='ok'?' ok':state==='parcial'||state==='indisponivel'?' warn':'');
- $('apiHint').textContent=!h?'Execute o núcleo 6.4.0 para consultar fontes Xtream autorizadas via HTTPS.':state==='sem_fontes_compativeis'?'Nenhuma fonte sigilosa HTTPS no formato Xtream foi reconhecida. O catálogo M3U continua disponível.':state==='indisponivel'?'A API não retornou dados utilizáveis. Consulte o diagnóstico abaixo. O catálogo M3U continua independente.':state==='parcial'?'Algumas consultas falharam ou atingiram limites. Os totais disponíveis são parciais.':'Consulta de metadados concluída. Os números abaixo NÃO são somados ao catálogo M3U.';
+ $('apiHint').textContent=!h?'Execute o núcleo 6.5.0 para consultar fontes Xtream autorizadas via HTTPS.':state==='sem_fontes_compativeis'?'Nenhuma fonte sigilosa HTTPS no formato Xtream foi reconhecida. O catálogo M3U continua disponível.':state==='indisponivel'?'A API não retornou dados utilizáveis. Consulte o diagnóstico abaixo. O catálogo M3U continua independente.':state==='parcial'?'Algumas consultas falharam ou atingiram limites. Os totais disponíveis são parciais.':'Consulta de metadados concluída. Os números abaixo NÃO são somados ao catálogo M3U.';
  const coverage=h?.cobertura;
  $('apiCoverage').textContent=h?.contas_distintas?('Contas consultáveis: '+fmt(h.contas_distintas)+' · Restritos identificados (subconjunto): '+fmt(c.restritos)+' · '+(h.categorias_incompletas?'Categorias incompletas; rádio e restrições podem estar subestimados. ':'')+(Object.values(coverage||{}).some(x=>x.vazias)?'Uma ou mais categorias retornaram lista vazia. ':'')+'IDs somados por conta, sem deduplicação entre contas. Não confirma reprodução.'):'—';
  const detail=$('apiDetails');detail.replaceChildren();
@@ -521,7 +559,122 @@ function renderMonitor(data){
  if(age>36*3600000)notice('monitorStale','warn','O relatório tem mais de 36 horas. Confira as execuções do robô.');
 }
 
+const multiStates={...monitorStates,nao_consultada:'Não consultada',sem_fontes:'Não compatível'};
+let multiReport=null;
+function resetMulti(message='Conecte-se para consultar.'){
+ multiReport=null;$('multiStatus').textContent='Aguardando';$('multiStatus').className='status-chip';
+ $('multiHint').textContent=message;$('multiData').hidden=true;
+ $('multiList').replaceChildren();$('multiPairs').replaceChildren();$('multiFilter').value='todas';
+ for(const id of ['multiCount','multiComplete','multiShared'])$(id).textContent='—';
+ notice('multiWarning','','');
+}
+function multiAttention(row){
+ return row.m3u?.estado!=='ok'||!['ok','sem_fontes'].includes(row.api?.estado)||
+  ['m3u','api'].some(k=>(row.monitor?.[k]?.quedas||[]).length);
+}
+function multiChip(state){
+ return element('span','status-chip '+(state==='ok'?'ok':state==='sem_fontes'?'':'warn'),multiStates[state]||'—');
+}
+function multiMetrics(parent,counts,kind){
+ const grid=element('div','monitor-deltas');
+ const keys=kind==='api'?[['TV','aovivo'],['Rádios','radios'],['Filmes','filmes'],['Séries','series']]:
+  [['Ao vivo','aovivo'],['Filmes','filmes'],['Itens de séries','series'],['Restritos','restritos']];
+ for(const [label,key] of keys){
+  const box=element('div','monitor-delta');box.append(element('small','',label),element('strong','',fmt(counts?.[key])));grid.append(box);
+ }
+ parent.append(grid);
+}
+function multiReference(parent,view,kind,tracked){
+ if(!tracked)return;
+ const snap=view?.ultima_valida;
+ if(view?.preservado&&snap){
+  parent.append(element('p','notice warn','Último resultado completo preservado: '+fmt(snap.total)+' '+(kind==='api'?'IDs':'entradas')+' · '+dateText(snap.em)));
+  parent.append(element('p','list-meta',monitorCounts(snap,kind)));
+ }
+ const c=view?.comparacao;
+ if(c?.estado==='comparavel'){
+  const v=c.variacoes||{};
+  parent.append(element('p','caption top-gap','Variação vs. última válida: total '+monitorNumber(v.total)+' · TV '+monitorNumber(v.aovivo)+' · Filmes '+monitorNumber(v.filmes)+' · '+(kind==='m3u'?'Itens de séries ':'Séries ')+monitorNumber(v.series)));
+ }
+ for(const f of (view?.quedas||[]).slice(0,4)){
+  parent.append(element('p','notice warn',(kind==='m3u'&&f.metrica==='series'?'Itens de séries':monitorMetric[f.metrica]||'Total')+' caiu '+String(f.percentual).replace('.',',')+'%.'));
+ }
+}
+function renderMultiList(){
+ const list=$('multiList');list.replaceChildren();
+ if(!multiReport)return;
+ const all=Array.isArray(multiReport.fontes)?multiReport.fontes:[],filter=$('multiFilter').value;
+ const rows=all.filter(row=>filter==='atencao'?multiAttention(row):filter==='completas'?!multiAttention(row):true);
+ if(!rows.length){list.append(element('p','empty',all.length?'Nenhuma fonte neste filtro.':'Nenhuma fonte foi consultada.'));return;}
+ for(const row of rows){
+  const m=row.m3u||{},a=row.api||{},ref=row.monitor||{};
+  const details=element('details','multi-source');
+  const head=element('summary','multi-source-summary');
+  const left=element('div');left.append(element('strong','',row.nome||('Fonte '+fmt(row.ordem))),
+    element('span','caption',fmt(m.total)+' entradas M3U · '+(a.total!=null?fmt(a.total)+' IDs API':'API '+(multiStates[a.estado]||'—'))));
+  head.append(left,element('span','status-chip '+(multiAttention(row)?'warn':'ok'),multiAttention(row)?'Atenção':'Completa'));
+  details.append(head);
+  const body=element('div','multi-source-body');
+  const mh=element('div','health-top');mh.append(element('h3','','Catálogo M3U'),multiChip(m.estado));body.append(mh);
+  if(m.estado!=='ok')body.append(element('p','list-meta',m.motivo?describeReason(m.motivo):'Consulta não completa.'));
+  multiMetrics(body,m.contagens,'m3u');
+  body.append(element('p','health-summary','Exclusivas: '+fmt(m.exclusivas)+' · Compartilhadas: '+fmt(m.compartilhadas)+' · Repetidas na própria lista: '+fmt(m.duplicatas_internas)));
+  if(typeof m.duracao_ms==='number'&&m.estado!=='nao_consultada'){
+   body.append(element('p','list-meta',(m.duracao_ms/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' s · '+(m.bytes_lidos/1048576).toLocaleString('pt-BR',{maximumFractionDigits:1})+' MiB lidos'));
+  }
+  multiReference(body,ref.m3u,'m3u',row.historico_identificado);
+  body.append(element('div','divider'));
+  const ah=element('div','health-top');ah.append(element('h3','','API Xtream'),multiChip(a.estado));body.append(ah);
+  if(a.contagens)multiMetrics(body,a.contagens,'api');
+  if(a.conta_compartilhada)body.append(element('p','notice info','Esta fonte utiliza uma conta já consultada; os IDs não são somados novamente ao total da API.'));
+  if(a.motivo)body.append(element('p','list-meta',describeReason(a.motivo)));
+  for(const [key,label] of [['aovivo','TV/rádios'],['filmes','Filmes'],['series','Séries']]){
+   const t=a.tipos?.[key];
+   if(t&&(t.estado!=='ok'||!t.categorias_completas)){
+    body.append(element('p','list-meta',label+': '+(multiStates[t.estado]||t.estado)+(t.motivo?' — '+describeReason(t.motivo):'')+(!t.categorias_completas?' · Metadados de categorias incompletos':'')));
+   }
+  }
+  multiReference(body,ref.api,'api',row.historico_identificado);
+  if(row.tipo==='sigilosa'&&!row.historico_identificado)body.append(element('p','hint','Fonte sem código fixo. Diagnóstico atual disponível; para preservar a referência individual, use um código F01–F20 opcional no segredo.'));
+  details.append(body);list.append(details);
+ }
+}
+$('multiFilter').addEventListener('change',renderMultiList);
+function renderMulti(data){
+ resetMulti(data?'Atualize o núcleo para a versão 6.5 e execute o robô.':'Conecte-se para consultar.');
+ const m=data?.multi_source;
+ if(!m||m.schema!==1)return;
+ multiReport=m;
+ const rows=Array.isArray(m.fontes)?m.fontes:[];
+ const complete=rows.filter(r=>r.m3u?.estado==='ok').length;
+ const warning=rows.some(multiAttention)||m.sobreposicao_parcial||data.fontes?.invalidas_sigilosas||data.fontes?.excedentes_sigilosas;
+ $('multiStatus').textContent=warning?'Atenção':rows.length?'Monitorado':'Sem fontes';
+ $('multiStatus').className='status-chip '+(warning?'warn':rows.length?'ok':'');
+ $('multiHint').textContent='Último diagnóstico: '+dateText(data.atualizado_em)+' · Até '+fmt(m.limite_fontes)+' fontes autorizadas.';
+ $('multiData').hidden=false;
+ $('multiCount').textContent=fmt(rows.length);
+ $('multiComplete').textContent=fmt(complete);
+ $('multiShared').textContent=fmt(m.total_compartilhadas);
+ const msgs=[];
+ if(m.sobreposicao_parcial)msgs.push('Sobreposição parcial: houve fontes incompletas, não consultadas ou limite atingido.');
+ if(m.duplicadas_configuracao)msgs.push(fmt(m.duplicadas_configuracao)+' URL(s) repetidas na configuração foram ignoradas.');
+ if(data.fontes?.invalidas_sigilosas)msgs.push(fmt(data.fontes.invalidas_sigilosas)+' fonte(s) sigilosa(s) inválida(s): verifique HTTPS e códigos F01–F20.');
+ if(data.fontes?.excedentes_sigilosas)msgs.push(fmt(data.fontes.excedentes_sigilosas)+' fonte(s) acima do limite.');
+ if(msgs.length)notice('multiWarning','warn',msgs.join(' '));
+ const pairs=$('multiPairs');
+ const names=new Map(rows.map(r=>[r.ordem,r.nome]));
+ const pairRows=Array.isArray(m.pares)?m.pares:[];
+ for(const p of pairRows.slice(0,190)){
+  const row=element('div','summary-line');
+  row.append(element('strong','',(names.get(p.a)||'Fonte '+fmt(p.a))+' × '+(names.get(p.b)||'Fonte '+fmt(p.b))),element('p','list-meta',fmt(p.entradas)+' URLs em comum'));
+  pairs.append(row);
+ }
+ if(!pairRows.length)pairs.textContent='Nenhuma URL exatamente igual entre as fontes consultadas.';
+ renderMultiList();
+}
+
 function resetCatalog(){
+ resetMulti();
  resetMonitor();
  remoteM3U=null;localComparison();
  renderHybrid(null);
@@ -546,6 +699,7 @@ function renderCatalog(data){
  remoteM3U=!data.parcial&&Number(data.fontes.ativas)>0?{total:data.total,aovivo:data.contagens.aovivo}:null;localComparison();
  renderHybrid(data.api_xtream);
  renderMonitor(data);
+ renderMulti(data);
  $('qtdCanais').textContent=fmt(data.contagens.aovivo);
  $('qtdAdultos').textContent=fmt(data.contagens.restritos);
  $('qtdFilmes').textContent=fmt(data.contagens.filmes);
@@ -571,7 +725,7 @@ function renderCatalog(data){
  if(!$('changesBox').hidden){for(const row of data.alteracoes){const msg='Linha '+fmt(row.linha)+': '+(statusLabels[row.status]||'Status indisponível')+(row.motivo?' — '+describeReason(row.motivo):'');changes.append(element('div','summary-line',msg));}}
  let warning='';if(data.limite_catalogo_atingido)warning='Limite de '+fmt(data.limite_entradas??80000)+' entradas atingido. As contagens podem estar incompletas.';
  if(data.parcial&&!data.limite_catalogo_atingido)warning='Relatório parcial: uma ou mais fontes não foram processadas integralmente. Consulte os detalhes.';
- if(data.versao!=='6.4.0')warning+=(warning?' ':'')+'Atualize o núcleo para 6.4.0 para ativar o Smart Monitor.';
+ if(data.versao!=='6.5.0')warning+=(warning?' ':'')+'Atualize o núcleo para 6.5.0 para ativar o Multi Source.';
  if(data.fontes.invalidas_sigilosas||data.fontes.excedentes_sigilosas)warning+=(warning?' ':'')+'Existem fontes sigilosas inválidas ou acima do limite.';
  notice('catalogWarning',warning?'warn':'',warning);
 }
@@ -610,7 +764,7 @@ async function refresh({quiet=false}={}){
   $('heroStatus').textContent='Não foi possível consultar todas as áreas do núcleo.';
   const first=results.find(x=>x.status==='rejected');notice('tokenMessage','err',first?.reason?.message||'Verifique as permissões do token.');
   // Erase previous private data whenever authentication fails or a query is not current.
-  if(!catalogOK){resetMonitor('Relatório indisponível.');remoteM3U=null;localComparison();renderHybrid(null);for(const id of ['qtdCanais','qtdAdultos','qtdFilmes','qtdSeries','totalCount','duplicateCount','unknownCount','seriesTitles','episodeCount','internalCount','capacityCount','coreVersion','sourcesCount','healthCount','responding','failed','inconclusive'])$(id).textContent='—';$('lastUpdate').textContent='Última execução: —';$('sourceHealth').textContent='Relatório indisponível.';$('healthText').textContent='Consulta indisponível.';$('sourceReport').textContent='Relatório indisponível.';$('changesBox').hidden=true;notice('catalogWarning','','');}
+  if(!catalogOK){resetMulti('Relatório indisponível.');resetMonitor('Relatório indisponível.');remoteM3U=null;localComparison();renderHybrid(null);for(const id of ['qtdCanais','qtdAdultos','qtdFilmes','qtdSeries','totalCount','duplicateCount','unknownCount','seriesTitles','episodeCount','internalCount','capacityCount','coreVersion','sourcesCount','healthCount','responding','failed','inconclusive'])$(id).textContent='—';$('lastUpdate').textContent='Última execução: —';$('sourceHealth').textContent='Relatório indisponível.';$('healthText').textContent='Consulta indisponível.';$('sourceReport').textContent='Relatório indisponível.';$('changesBox').hidden=true;notice('catalogWarning','','');}
   if(!sourceOK){currentUrls=[];$('registeredList').replaceChildren(element('p','empty','Lista indisponível.'));}
   if(!runsOK){activeRuns=false;$('runsList').replaceChildren(element('p','empty','Histórico indisponível.'));}
  }
