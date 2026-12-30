@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- CSP protege o script único contra injeção de scripts inline. Ao alterar o JavaScript, recalcule o SHA-256 do conteúdo entre <script> e </script>. -->
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tRo/zRSQ0F+i8+n0LxpEbAPnnIEQ4zTIGd0gi/0C9vg='; style-src 'unsafe-inline'; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1nQd1fjTRaseZNUw9c87aaXrkh7oHot5JS4x2CR/vyA='; style-src 'unsafe-inline'; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="theme-color" content="#101211">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Painel TV">
-<title>Painel TV & Robô | High Capacity</title>
+<title>Painel TV & Robô | Hybrid Engine</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -170,14 +170,15 @@ footer strong{letter-spacing:1.2px;color:var(--accent);font-size:11px}
 .source-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}.source-row:last-child{border:0}.source-url{font-size:12px;overflow-wrap:anywhere;min-width:0;flex:1}
 .source-row button{flex-shrink:0}.top-gap{margin-top:12px}.repo-box{margin-top:0}.repo-name{font-size:13px;color:var(--text);font-weight:700;margin:4px 0}.token-field input{width:100%;background:var(--well);color:var(--text);border:1px solid #333c35;border-radius:10px;padding:12px;outline:none}
 @media(max-width:400px){.source-row{align-items:stretch;flex-direction:column}.source-row button{align-self:flex-end}.section-header>.caption{max-width:49%;text-align:right}}
+.hybrid-card{margin-bottom:22px}.hybrid-card>.caption{margin-bottom:12px}.hybrid-metrics{margin-top:14px}.hybrid-card details{margin-top:12px}
 </style>
 </head>
 <body>
 <header class="topbar">
  <div class="top-inner">
-  <div class="brand"><div class="brand-mark">TV</div><div><strong>PAINEL TV &amp; ROBÔ</strong><small>High Capacity</small></div></div>
+  <div class="brand"><div class="brand-mark">TV</div><div><strong>PAINEL TV &amp; ROBÔ</strong><small>High Capacity · Hybrid</small></div></div>
   <nav class="nav" aria-label="Navegação principal"><a href="#inicio">Visão geral</a><a href="#operacoes">Operações</a><a href="#fontes">Fontes</a><a href="#configuracoes">Configurações</a></nav>
-  <div class="top-actions"><span class="version">v6.1.0</span><a class="status-chip" id="connection" href="#configuracoes"><span class="dot"></span><span id="connectionText">Não conectado</span></a></div>
+  <div class="top-actions"><span class="version">v6.2.0</span><a class="status-chip" id="connection" href="#configuracoes"><span class="dot"></span><span id="connectionText">Não conectado</span></a></div>
  </div>
 </header>
 <main class="container" id="inicio">
@@ -189,11 +190,23 @@ footer strong{letter-spacing:1.2px;color:var(--accent);font-size:11px}
   <div><strong>Painel TV no seu celular</strong><p id="pwaStatus">Adicione o aplicativo à tela inicial para acesso rápido.</p><p id="pwaInstructions" hidden>Android: abra o menu ⋮ do Chrome e escolha Instalar aplicativo. iPhone: no Safari, Compartilhar → Adicionar à Tela de Início.</p></div>
   <button type="button" class="btn btn-green" id="pwaInstallBtn">Instalar aplicativo</button>
  </aside>
+ <section class="card hybrid-card" aria-labelledby="apiTitle">
+  <div class="section-header"><h2 id="apiTitle">Catálogo estruturado · API</h2><span id="apiStatus" class="status-chip">Aguardando consulta</span></div>
+  <p class="caption" id="apiHint">Execute o núcleo 6.2.0 para consultar fontes Xtream autorizadas via HTTPS.</p>
+  <div class="metrics hybrid-metrics">
+   <article class="metric"><div class="metric-top">Canais de TV <span class="metric-symbol">▣</span></div><div class="metric-value" id="apiLive">—</div><small>Itens de TV na API</small></article>
+   <article class="metric"><div class="metric-top">Rádios <span class="metric-symbol">♫</span></div><div class="metric-value" id="apiRadio">—</div><small>Identificados por metadados</small></article>
+   <article class="metric"><div class="metric-top">Filmes <span class="metric-symbol">▶</span></div><div class="metric-value" id="apiMovies">—</div><small>IDs de VOD</small></article>
+   <article class="metric"><div class="metric-top">Séries <span class="metric-symbol">▤</span></div><div class="metric-value" id="apiSeries">—</div><small>IDs de séries, não episódios</small></article>
+  </div>
+  <p class="caption" id="apiCoverage">—</p>
+  <details><summary>Detalhes da consulta API</summary><div class="summary-box" id="apiDetails">Nenhum diagnóstico carregado.</div></details>
+ </section>
  <section aria-labelledby="catalogoTitle">
-  <div class="section-header"><h2 id="catalogoTitle">Catálogo no servidor</h2><span id="lastUpdate" class="caption" aria-live="polite">Última execução: —</span></div>
+  <div class="section-header"><h2 id="catalogoTitle">Catálogo M3U</h2><span id="lastUpdate" class="caption" aria-live="polite">Última execução: —</span></div>
   <div class="metrics">
    <article class="metric"><div class="metric-top">Canais ao vivo <span class="metric-symbol">▣</span></div><div class="metric-value" id="qtdCanais">—</div><small>Classificação estimada</small></article>
-   <article class="metric"><div class="metric-top">Canais restritos <span class="metric-symbol">18+</span></div><div class="metric-value" id="qtdAdultos">—</div><small>Classificação estimada</small></article>
+   <article class="metric"><div class="metric-top">Itens restritos <span class="metric-symbol">18+</span></div><div class="metric-value" id="qtdAdultos">—</div><small>Classificação estimada</small></article>
    <article class="metric"><div class="metric-top">Filmes <span class="metric-symbol">▶</span></div><div class="metric-value" id="qtdFilmes">—</div><small>Classificação estimada</small></article>
    <article class="metric"><div class="metric-top">Itens de séries &amp; animes <span class="metric-symbol">▤</span></div><div class="metric-value" id="qtdSeries">—</div><small>Classificação estimada</small></article>
   </div>
@@ -233,7 +246,7 @@ footer strong{letter-spacing:1.2px;color:var(--accent);font-size:11px}
      <label class="check"><input type="checkbox" id="sourceAuth"><span>Confirmo que tenho autorização para consultar e gerenciar estas fontes.</span></label>
      <button class="btn btn-primary btn-full top-gap" id="addBtn" type="submit" disabled>Validar e adicionar fontes</button>
     </form>
-    <p class="hint">Não cole URLs com senhas, tokens, parâmetros ou credenciais no caminho. Para fontes sigilosas autorizadas, configure o segredo <strong>M3U_URLS</strong> em <a href="https://github.com/netoajulia-eng/painel_tv_core/settings/secrets/actions" target="_blank" rel="noopener noreferrer">Actions Secrets</a>.</p>
+    <p class="hint">Não cole URLs com senhas, tokens, parâmetros ou credenciais no caminho. O núcleo tenta a API Xtream somente para links HTTPS get.php autorizados no segredo. Para fontes sigilosas autorizadas, configure o segredo <strong>M3U_URLS</strong> em <a href="https://github.com/netoajulia-eng/painel_tv_core/settings/secrets/actions" target="_blank" rel="noopener noreferrer">Actions Secrets</a>.</p>
     <div class="notice" id="sourceMessage" role="status"></div>
     <div class="summary-box" id="changesBox" hidden><strong>Últimas alterações de fontes</strong><div id="changesList"></div></div>
     <div class="divider"></div><h3>Fontes públicas cadastradas</h3><p class="hint">As fontes sigilosas não são exibidas nesta lista.</p><div id="registeredList"><p class="empty">Conecte-se para consultar.</p></div>
@@ -252,7 +265,7 @@ footer strong{letter-spacing:1.2px;color:var(--accent);font-size:11px}
    </section>
   </div>
  </div>
- <footer><span>Painel TV &amp; Robô · v6.1.0 High Capacity</span><span>Desenvolvido por <strong>CYBER N3T0</strong></span></footer>
+ <footer><span>Painel TV &amp; Robô · v6.2.0 Hybrid Engine</span><span>Desenvolvido por <strong>CYBER N3T0</strong></span></footer>
 </main>
 <script>
 'use strict';
@@ -260,7 +273,7 @@ const REPO='netoajulia-eng/painel_tv_core';
 const API='https://api.github.com/repos/'+REPO;
 const TOKEN_KEY='painel_tv_core_v6_pat';
 const $=id=>document.getElementById(id);
-const fmt=n=>Number.isFinite(Number(n))?Math.max(0,Number(n)).toLocaleString('pt-BR'):'—';
+const fmt=n=>n!==null&&n!==undefined&&Number.isFinite(Number(n))?Math.max(0,Number(n)).toLocaleString('pt-BR'):'—';
 const dateText=value=>{const d=new Date(value);return value&&!Number.isNaN(d.getTime())?d.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'—';};
 const storage={
  get(type,k){try{return window[type].getItem(k)||'';}catch{return '';}},
@@ -270,7 +283,7 @@ const storage={
 let token='',generation=0,authorized=false,busy=false,activeRuns=false,cooldownUntil=0,currentUrls=[],pollTimers=[];
 const errors={401:'Token inválido ou expirado.',403:'Acesso limitado, bloqueado ou sem permissão.',404:'O repositório, arquivo ou workflow não foi encontrado para este token.',422:'O GitHub rejeitou os parâmetros do comando.',429:'Limite de requisições atingido. Tente mais tarde.'};
 const reasonLabels={
- url_invalida:'URL inválida',credenciais_ou_parametros:'Credencial ou parâmetro não permitido',porta_nao_permitida:'Porta não permitida',host_nao_publico:'Host não público',dns_indisponivel:'DNS indisponível',conexao_indisponivel:'Conexão indisponível',lista_excede_limite:'Limite de tamanho da lista atingido',limite_entradas:'Limite de entradas atingido',tempo_global:'Limite de tempo global atingido',tempo_limite:'Tempo limite',formato_m3u_invalido:'Formato M3U inválido',manifesto_hls_nao_catalogo:'Manifesto HLS não é um catálogo',nenhuma_entrada_valida:'Nenhuma entrada válida',limite_fontes:'Limite de fontes',resposta_nao_e_lista:'Resposta não é uma lista M3U',redirecionamento:'Redirecionamento inválido',redirecionamento_com_parametros:'Redirecionamento com parâmetros bloqueado',codificacao_nao_suportada:'Codificação não suportada',falha_interna:'Falha ao processar'
+ url_invalida:'URL inválida',credenciais_ou_parametros:'Credencial ou parâmetro não permitido',porta_nao_permitida:'Porta não permitida',host_nao_publico:'Host não público',dns_indisponivel:'DNS indisponível',conexao_indisponivel:'Conexão indisponível',lista_excede_limite:'Limite de tamanho da lista atingido',limite_entradas:'Limite de entradas atingido',tempo_global:'Limite de tempo global atingido',tempo_limite:'Tempo limite',formato_m3u_invalido:'Formato M3U inválido',manifesto_hls_nao_catalogo:'Manifesto HLS não é um catálogo',nenhuma_entrada_valida:'Nenhuma entrada válida',limite_fontes:'Limite de fontes',resposta_nao_e_lista:'Resposta não é uma lista M3U',redirecionamento:'Redirecionamento inválido',redirecionamento_com_parametros:'Redirecionamento com parâmetros bloqueado',codificacao_nao_suportada:'Codificação não suportada',falha_interna:'Falha ao processar',api_resposta_invalida:'Resposta não é uma lista JSON da API',api_redirecionamento:'Redirecionamento da API bloqueado',api_limite_bytes:'Limite de leitura da API atingido',api_item_invalido:'Item da API inválido',api_itens_invalidos:'Itens sem identificador válido'
 };
 const statusLabels={adicionada:'Adicionada',duplicada:'Duplicada',rejeitada:'Rejeitada',removida:'Removida',nao_encontrada:'Não encontrada'};
 function describeReason(value){const code=String(value||'');return reasonLabels[code]||(/^http_\d{3}$/.test(code)?'HTTP '+code.slice(5):'Indisponível');}
@@ -279,7 +292,34 @@ function notice(id,type,message){const e=$(id);e.className='notice'+(type?' '+ty
 function authStatus(type,label){$('connection').className='status-chip'+(type?' '+type:'');$('connectionText').textContent=label;}
 function updateButtons(){const blocked=!authorized||busy||activeRuns||Date.now()<cooldownUntil;$('runBtn').disabled=blocked;$('addBtn').disabled=blocked||!$('sourceAuth').checked;$('refreshBtn').disabled=busy;$('runsRefresh').disabled=busy;for(const btn of document.querySelectorAll('.remove-source'))btn.disabled=blocked;}
 function clearPoll(){for(const id of pollTimers)clearTimeout(id);pollTimers=[];}
+function renderHybrid(h){
+ const c=h?.contagens||{};
+ for(const [id,key] of [['apiLive','aovivo'],['apiRadio','radios'],['apiMovies','filmes'],['apiSeries','series']])$(id).textContent=fmt(c[key]);
+ const state=h?.status;
+ const labels={ok:'API consultada',parcial:'Consulta parcial',indisponivel:'API indisponível',sem_fontes_compativeis:'Sem fonte Xtream'};
+ const status=$('apiStatus');status.textContent=labels[state]||'Aguardando consulta';status.className='status-chip'+(state==='ok'?' ok':state==='parcial'||state==='indisponivel'?' warn':'');
+ $('apiHint').textContent=!h?'Execute o núcleo 6.2.0 para consultar fontes Xtream autorizadas via HTTPS.':state==='sem_fontes_compativeis'?'Nenhuma fonte sigilosa HTTPS no formato Xtream foi reconhecida. O catálogo M3U continua disponível.':state==='indisponivel'?'A API não retornou dados utilizáveis. Consulte o diagnóstico abaixo. O catálogo M3U continua independente.':state==='parcial'?'Algumas consultas falharam ou atingiram limites. Os totais disponíveis são parciais.':'Consulta de metadados concluída. Os números abaixo NÃO são somados ao catálogo M3U.';
+ const coverage=h?.cobertura;
+ $('apiCoverage').textContent=h?.contas_distintas?('Contas consultáveis: '+fmt(h.contas_distintas)+' · Restritos identificados (subconjunto): '+fmt(c.restritos)+' · '+(h.categorias_incompletas?'Categorias incompletas; rádio e restrições podem estar subestimados. ':'')+(Object.values(coverage||{}).some(x=>x.vazias)?'Uma ou mais categorias retornaram lista vazia. ':'')+'IDs somados por conta, sem deduplicação entre contas. Não confirma reprodução.'):'—';
+ const detail=$('apiDetails');detail.replaceChildren();
+ if(!Array.isArray(h?.detalhes)||!h.detalhes.length){detail.textContent='Nenhuma consulta API disponível.';return;}
+ for(const src of h.detalhes){
+  const box=element('div','summary-line');box.append(element('strong','',src.fonte||'Fonte'));
+  for(const [kind,label] of [['aovivo','TV/rádios'],['filmes','Filmes'],['series','Séries']]){
+   const r=src.tipos?.[kind];if(!r)continue;
+   const cc=r.contagens;
+   let msg=label+': '+(r.status==='ok'?'Consulta completa':r.status==='vazio'?'Resposta vazia':r.status==='parcial'?'Parcial':r.status==='nao_consultada'?'Não consultada':'Indisponível');
+   if(cc)msg+=' · '+fmt(cc.total)+' IDs'+(kind==='aovivo'?' ('+fmt(cc.tv)+' TV, '+fmt(cc.radios)+' rádios)':'')+' · '+fmt(cc.duplicatas)+' duplicatas';
+   if(r.motivo)msg+=' — '+describeReason(r.motivo);
+   if(r.categorias?.status!=='ok')msg+=' · Categorias não completas';
+   box.append(element('div','list-meta',msg));
+  }
+  detail.append(box);
+ }
+}
+
 function resetCatalog(){
+ renderHybrid(null);
  for(const id of ['qtdCanais','qtdAdultos','qtdFilmes','qtdSeries','totalCount','duplicateCount','unknownCount','seriesTitles','episodeCount','internalCount','capacityCount','coreVersion','sourcesCount','healthCount','responding','failed','inconclusive'])$(id).textContent='—';
  $('lastUpdate').textContent='Última execução: —';$('sourceHealth').textContent='Conecte-se para consultar.';$('healthText').textContent='Até 20 URLs por execução. Resposta HTTP não confirma reprodução.';$('sourceReport').textContent='Nenhum relatório carregado.';$('changesBox').hidden=true;$('runsList').replaceChildren(element('p','empty','Conecte o token para consultar o histórico.'));$('registeredList').replaceChildren(element('p','empty','Conecte-se para consultar.'));currentUrls=[];activeRuns=false;notice('catalogWarning','','');
 }
@@ -298,6 +338,7 @@ async function api(path,auth,options={}){
 }
 function renderCatalog(data){
  if(!data||data.schema!==1||!data.contagens||!data.fontes||!data.saude)throw new Error('Formato de catálogo incompatível.');
+ renderHybrid(data.api_xtream);
  $('qtdCanais').textContent=fmt(data.contagens.aovivo);
  $('qtdAdultos').textContent=fmt(data.contagens.restritos);
  $('qtdFilmes').textContent=fmt(data.contagens.filmes);
@@ -323,7 +364,7 @@ function renderCatalog(data){
  if(!$('changesBox').hidden){for(const row of data.alteracoes){const msg='Linha '+fmt(row.linha)+': '+(statusLabels[row.status]||'Status indisponível')+(row.motivo?' — '+describeReason(row.motivo):'');changes.append(element('div','summary-line',msg));}}
  let warning='';if(data.limite_catalogo_atingido)warning='Limite de '+fmt(data.limite_entradas??80000)+' entradas atingido. As contagens podem estar incompletas.';
  if(data.parcial&&!data.limite_catalogo_atingido)warning='Relatório parcial: uma ou mais fontes não foram processadas integralmente. Consulte os detalhes.';
- if(data.versao!=='6.1.0')warning+=(warning?' ':'')+'Execute o novo núcleo 6.1.0 para obter as métricas High Capacity.';
+ if(data.versao!=='6.2.0')warning+=(warning?' ':'')+'Execute o novo núcleo 6.2.0 para obter as métricas híbridas.';
  if(data.fontes.invalidas_sigilosas||data.fontes.excedentes_sigilosas)warning+=(warning?' ':'')+'Existem fontes sigilosas inválidas ou acima do limite.';
  notice('catalogWarning',warning?'warn':'',warning);
 }
@@ -359,7 +400,7 @@ async function refresh({quiet=false}={}){
   $('heroStatus').textContent='Não foi possível consultar todas as áreas do núcleo.';
   const first=results.find(x=>x.status==='rejected');notice('tokenMessage','err',first?.reason?.message||'Verifique as permissões do token.');
   // Erase previous private data whenever authentication fails or a query is not current.
-  if(!catalogOK){for(const id of ['qtdCanais','qtdAdultos','qtdFilmes','qtdSeries','totalCount','duplicateCount','unknownCount','seriesTitles','episodeCount','internalCount','capacityCount','coreVersion','sourcesCount','healthCount','responding','failed','inconclusive'])$(id).textContent='—';$('lastUpdate').textContent='Última execução: —';$('sourceHealth').textContent='Relatório indisponível.';$('healthText').textContent='Consulta indisponível.';$('sourceReport').textContent='Relatório indisponível.';$('changesBox').hidden=true;notice('catalogWarning','','');}
+  if(!catalogOK){renderHybrid(null);for(const id of ['qtdCanais','qtdAdultos','qtdFilmes','qtdSeries','totalCount','duplicateCount','unknownCount','seriesTitles','episodeCount','internalCount','capacityCount','coreVersion','sourcesCount','healthCount','responding','failed','inconclusive'])$(id).textContent='—';$('lastUpdate').textContent='Última execução: —';$('sourceHealth').textContent='Relatório indisponível.';$('healthText').textContent='Consulta indisponível.';$('sourceReport').textContent='Relatório indisponível.';$('changesBox').hidden=true;notice('catalogWarning','','');}
   if(!sourceOK){currentUrls=[];$('registeredList').replaceChildren(element('p','empty','Lista indisponível.'));}
   if(!runsOK){activeRuns=false;$('runsList').replaceChildren(element('p','empty','Histórico indisponível.'));}
  }
