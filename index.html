@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- CSP protege o script único contra injeção de scripts inline. Ao alterar o JavaScript, recalcule o SHA-256 do conteúdo entre <script> e </script>. -->
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PXUqAM1PbBWb9r3nOuc+ue4M/deP9Zt6p5f0Xa93hbc='; style-src 'unsafe-inline'; connect-src https://api.github.com https://stream-net-lab.github.io https://raw.githubusercontent.com; manifest-src 'self'; worker-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta name="theme-color" content="#101211">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Painel TV">
+<title>Painel TV & Robô | Premium</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--bg:#101211;--panel:#171a18;--well:#111412;--line:#292e2b;--text:#f3f4f1;--muted:#a0aaa3;--accent:#e8b77d;--jade:#87cdb1;--success:#87cdb1;--error:#f4a49c;--warn:#efc68c;--r:18px;--shadow:0 12px 35px #0002}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body{margin:0;min-height:100vh;background:var(--bg);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);font-size:14px;line-height:1.5}
+button,input,textarea{font:inherit}
+button,a,input,textarea,summary{ -webkit-tap-highlight-color:transparent }
+button,a{touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+a{color:var(--jade);text-decoration:none}
+a:hover{text-decoration:underline}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,4vw,38px);font-weight:700;letter-spacing:-1.3px;line-height:1.15}
+h2{font-size:18px;line-height:1.25;letter-spacing:-.4px}
+h3{font-size:14px}
+small,.caption{font-size:12px;color:var(--muted)}
+.topbar{border-bottom:1px solid var(--line);background:#141715;position:sticky;top:0;z-index:5}
+.top-inner{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:calc(14px + env(safe-area-inset-top, 0px)) max(26px, env(safe-area-inset-right, 0px)) 14px max(26px, env(safe-area-inset-left, 0px))}
+.brand{display:flex;align-items:center;gap:11px;color:var(--text);min-width:0}
+.brand-mark{height:36px;width:36px;border:1px solid #775d42;border-radius:10px;background:#2b231b;display:grid;place-items:center;color:var(--accent);font-size:19px;font-weight:800;letter-spacing:-2px;flex-shrink:0}
+.brand strong{display:block;font-size:14px;letter-spacing:.2px;white-space:nowrap}
+.brand small{display:block;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
+.nav{display:flex;align-items:center;gap:18px}
+.nav a{color:var(--muted);font-size:12px;font-weight:650;white-space:nowrap}
+.nav a:hover{color:var(--text);text-decoration:none}
+.top-actions{display:flex;align-items:center;gap:8px}
+.status-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--well);border-radius:40px;padding:6px 10px;color:var(--muted);font-size:11px;font-weight:650;line-height:1.2;white-space:nowrap}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#7d8880;flex-shrink:0}
+.status-chip.ok,.run-badge.ok{color:var(--success)}
+.status-chip.warn,.run-badge.warn{color:var(--warn)}
+.status-chip.err,.run-badge.err{color:var(--error)}
+.status-chip.ok .dot{background:var(--success)}
+.status-chip.warn .dot{background:var(--warn)}
+.status-chip.err .dot{background:var(--error)}
+.version{font-size:11px;font-weight:700;color:var(--accent);border:1px solid #5d4d39;border-radius:6px;padding:4px 8px;white-space:nowrap}
+.container{max-width:1180px;margin:0 auto;padding:30px max(26px, env(safe-area-inset-right, 0px)) calc(36px + env(safe-area-inset-bottom, 0px)) max(26px, env(safe-area-inset-left, 0px))}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px}
+.eyebrow{font-size:11px;letter-spacing:1.3px;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:7px}
+.hero p{color:var(--muted);font-size:13px;margin-top:8px}
+.hero-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 15px;border-radius:10px;border:1px solid transparent;font-size:13px;font-weight:700;line-height:1.3;text-align:center;text-decoration:none;transition:background .15s,border-color .15s;word-break:normal}
+.btn:hover{text-decoration:none}
+.btn-primary{background:var(--accent);color:#2b2016;border-color:var(--accent)}
+.btn-primary:hover{background:#f3c997}
+.btn-green{background:#1b4b3c;color:#d5f4e6;border-color:#346c59}
+.btn-green:hover{background:#245c4b}
+.btn-secondary{background:#232824;color:var(--text);border-color:#363e38}
+.btn-secondary:hover{background:#2e3731}
+.btn-outline{background:transparent;color:var(--muted);border-color:#373e39}
+.btn-outline:hover{color:var(--text);border-color:#68796c}
+.btn-danger{color:var(--error);background:transparent;border-color:#5c3937}
+.btn-danger:hover{background:#402725}
+.btn-full{width:100%}
+.section-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+.section-header h2{font-size:16px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:13px}
+.metric{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:17px 18px;min-width:0;box-shadow:var(--shadow)}
+.metric-top{display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--muted);font-size:12px;font-weight:650}
+.metric-symbol{color:var(--jade);background:#22392e;border:1px solid #304c3e;min-width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;line-height:1}
+.metric-value{font-size:clamp(26px,4vw,35px);font-weight:720;letter-spacing:-1px;line-height:1.2;margin:14px 0 4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.metric small{display:block;min-height:18px}
+.schedule{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 15px;border:1px solid var(--line);border-radius:12px;background:#141815;color:var(--muted);font-size:12px;margin-bottom:24px}
+.schedule strong{color:var(--text)}
+.schedule-items{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.schedule-item{display:flex;gap:7px;align-items:center}
+.schedule-tag{font-size:11px;color:var(--jade);font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px;align-items:start}
+.stack{display:grid;gap:16px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;min-width:0;box-shadow:var(--shadow)}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:15px}
+.card-head p{color:var(--muted);font-size:12px;margin-top:4px;line-height:1.55}
+.card-icon{width:30px;height:30px;border-radius:8px;background:#28241c;color:var(--accent);border:1px solid #4c4130;display:grid;place-items:center;flex-shrink:0;font-size:15px}
+.health-list{display:flex;flex-direction:column;gap:10px}
+.health-row{padding:12px;background:var(--well);border:1px solid var(--line);border-radius:12px}
+.health-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.health-summary{font-size:12px;color:var(--muted);margin-top:5px}
+.health-details{color:var(--muted);font-size:12px;overflow-wrap:anywhere;white-space:normal}
+details{margin-top:6px}
+summary{color:var(--jade);cursor:pointer;font-size:12px}
+details p{margin-top:5px}
+.action-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+fieldset{padding:0;border:0;margin:0;min-width:0}
+fieldset:disabled{opacity:.65}
+.divider{height:1px;background:var(--line);margin:17px 0}
+.pc-info{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px}
+.pc-info p{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.field-label{display:block;color:var(--text);font-size:12px;font-weight:650;margin:0 0 7px}
+input[type=password],textarea{width:100%;background:var(--well);color:var(--text);border:1px solid #333c35;border-radius:10px;padding:12px;outline:none}
+textarea{resize:vertical;min-height:112px;line-height:1.55;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
+input::placeholder,textarea::placeholder{color:#7f8a81}
+input:focus,textarea:focus{border-color:var(--jade)}
+.hint{color:var(--muted);font-size:12px;line-height:1.55;margin-top:9px}
+.form-actions{display:flex;gap:9px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.form-actions .btn-primary{flex:1}
+.notice{padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px;background:var(--well);color:var(--muted)}
+.notice:empty{display:none}
+.notice.info{border-color:#365348;background:#1a2c24;color:#c2e9d6}
+.notice.ok{border-color:#3b6650;background:#1d3327;color:var(--success)}
+.notice.err{border-color:#6e413d;background:#321f1d;color:var(--error)}
+.notice.warn{border-color:#655235;background:#30271d;color:var(--warn)}
+.summary-box{padding:12px;margin-top:12px;background:var(--well);border:1px solid var(--line);border-radius:10px;font-size:12px;overflow-wrap:anywhere}
+.summary-box[hidden]{display:none}
+.summary-box strong{font-weight:700}
+.summary-line{padding:7px 0;border-bottom:1px solid var(--line);line-height:1.5}
+.summary-line:last-child{border-bottom:0}
+.list-meta{font-size:12px;color:var(--muted);margin-top:5px}
+.run-list{min-height:60px}
+.run{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:start;border-bottom:1px solid var(--line);padding:11px 0}
+.run:first-child{padding-top:1px}
+.run:last-child{border-bottom:0;padding-bottom:0}
+.run-name{font-weight:650;font-size:13px;overflow-wrap:anywhere}
+.run-date{font-size:11px;color:var(--muted);margin-top:3px}
+.run-badge{font-size:11px;font-weight:700;white-space:nowrap;text-align:right}
+.empty{padding:12px 0;color:var(--muted);font-size:12px}
+.downloads{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.download{display:flex;flex-direction:column;align-items:flex-start;gap:6px;border:1px solid #354139;background:var(--well);border-radius:12px;padding:13px;color:var(--text);min-width:0}
+.download:hover{text-decoration:none;border-color:var(--jade)}
+.download span{color:var(--jade);font-size:12px;font-weight:650}
+.download small{font-size:11px}
+.download strong{font-size:13px}
+.code-group{padding:12px;border:1px solid var(--line);background:var(--well);border-radius:12px;margin-top:12px}
+.code-row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.code-row+.code-row{border-top:1px solid var(--line);margin-top:9px;padding-top:9px}
+.code-row>div{min-width:0}
+.code-value{font-family:ui-monospace,SFMono-Regular,monospace;color:var(--jade);font-size:15px;overflow-wrap:anywhere;word-break:break-all}
+.code-link{font-size:11px}
+.copy{min-height:32px;padding:6px 10px;font-size:11px;flex-shrink:0}
+.check{display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:12px;margin-top:11px;cursor:pointer}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--jade);margin:2px 0 0;flex-shrink:0}
+.token-field{position:relative;display:flex;align-items:center;gap:8px}
+.token-field input{min-width:0;flex:1}
+.token-field .btn{flex-shrink:0}
+footer{display:flex;justify-content:space-between;gap:14px;align-items:center;border-top:1px solid var(--line);color:var(--muted);font-size:11px;margin-top:24px;padding:18px 0 0;flex-wrap:wrap}
+footer strong{letter-spacing:1.2px;color:var(--accent);font-size:11px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media(max-width:900px){.nav{display:none}.schedule{align-items:flex-start}.schedule-items{gap:7px 16px}}
+@media(max-width:680px){html{scroll-padding-top:86px}.top-inner{padding:calc(12px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px))}.brand-mark{height:33px;width:33px}.brand small{font-size:9px}.top-actions{gap:6px}.status-chip{padding:6px 8px}.top-actions .version{display:none}.container{padding:22px max(14px, env(safe-area-inset-right, 0px)) calc(27px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px))}.hero{align-items:flex-start;flex-direction:column;gap:13px;margin-bottom:20px}.hero-actions{width:100%}.hero-actions .btn{flex:1}.hero p{margin-top:6px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{padding:13px 12px;border-radius:14px}.metric-top{font-size:12px}.metric-value{margin-top:10px;font-size:27px}.metric-symbol{min-width:26px;height:26px;font-size:13px}.schedule{display:block;margin-bottom:19px}.schedule-items{display:grid;gap:6px}.schedule>.caption{display:block;margin-top:6px}.grid{grid-template-columns:1fr;gap:14px}.stack{gap:14px}.card{padding:16px;border-radius:15px}.card-head{margin-bottom:13px}.section-header h2{font-size:15px}.btn{min-height:44px}.copy{min-height:36px}.action-row{gap:7px}.action-row .btn{padding:10px 8px}.downloads{gap:7px}.download{padding:11px}.schedule-tag{white-space:nowrap}.status-chip{max-width:150px;overflow:hidden;text-overflow:ellipsis}.metric-value{font-size:clamp(23px,7vw,29px)}}
+@media(max-width:360px){.brand strong{font-size:12px}.brand small{letter-spacing:1px}.top-inner{gap:7px;padding:calc(12px + env(safe-area-inset-top, 0px)) 12px 12px}.card{padding:14px}.status-chip{max-width:122px}.action-row,.downloads{grid-template-columns:1fr}.metric-symbol{display:none}.token-field{flex-wrap:wrap}.token-field .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+/* Installable app, shown only outside standalone mode. */
+.pwa-install{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 20px;padding:12px 15px;background:#1a231d;border:1px solid #38493d;border-radius:12px}
+.pwa-install p{font-size:12px;color:var(--muted);margin:4px 0 0}
+.pwa-install strong{font-size:13px;color:var(--text)}
+.pwa-install[hidden],#pwaInstructions[hidden]{display:none!important}
+.pwa-install .btn{flex-shrink:0}
+@media(max-width:600px){.pwa-install{align-items:flex-start;flex-direction:column}.pwa-install .btn{width:100%}}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="top-inner">
+  <a class="brand" href="#inicio" aria-label="Painel TV, início">
+   <span class="brand-mark" aria-hidden="true">TV</span><span><strong>PAINEL TV &amp; ROBÔ</strong><small>Premium Control</small></span>
+  </a>
+  <nav class="nav" aria-label="Navegação principal"><a href="#inicio">Visão geral</a><a href="#operacoes">Operações</a><a href="#aplicativos">Aplicativos</a><a href="#configuracoes">Configurações</a></nav>
+  <div class="top-actions"><span class="version">v5.0.1</span><a class="status-chip" id="connection" href="#configuracoes"><span class="dot"></span><span id="connectionText">Não conectado</span></a></div>
+ </div>
+</header>
+<main class="container" id="inicio">
+ <section class="hero" aria-label="Painel de controle">
+  <div><div class="eyebrow">Central de controle</div><h1>Visão geral do servidor</h1><p id="syncText">Conecte seu token para consultar o catálogo e as execuções.</p></div>
+  <div class="hero-actions"><button class="btn btn-secondary" id="refreshBtn" type="button">↻ Atualizar status</button><a class="btn btn-outline" href="#configuracoes">Configurar acesso</a></div>
+ </section>
+  <aside class="pwa-install" id="pwaInstall" aria-label="Instalação do aplicativo">
+    <div>
+      <strong>Painel TV no seu celular</strong>
+      <p id="pwaStatus">Adicione o aplicativo à tela inicial para acesso rápido.</p>
+      <p id="pwaInstructions" hidden>Android: no Chrome, abra o menu ⋮ e procure Instalar aplicativo ou Adicionar à tela inicial. iPhone: no Safari, Compartilhar → Adicionar à Tela de Início.</p>
+    </div>
+    <button type="button" class="btn btn-green" id="pwaInstallBtn">Instalar aplicativo</button>
+  </aside>
+
+ <section aria-labelledby="catalogTitle">
+  <div class="section-header"><h2 id="catalogTitle">Catálogo no servidor</h2><span class="caption" id="lastRun">Última execução: —</span></div>
+  <div class="metrics">
+   <article class="metric"><div class="metric-top"><span>Canais ao vivo</span><span class="metric-symbol" aria-hidden="true">▣</span></div><div class="metric-value" id="qtdCanais">—</div><small id="metaCanais">Catálogo principal</small></article>
+   <article class="metric"><div class="metric-top"><span>Canais restritos</span><span class="metric-symbol" aria-hidden="true">18+</span></div><div class="metric-value" id="qtdAdultos">—</div><small id="metaAdultos">Protegidos por senha</small></article>
+   <article class="metric"><div class="metric-top"><span>Filmes</span><span class="metric-symbol" aria-hidden="true">▶</span></div><div class="metric-value" id="qtdFilmes">—</div><small id="metaFilmes">On demand</small></article>
+   <article class="metric"><div class="metric-top"><span>Séries &amp; animes</span><span class="metric-symbol" aria-hidden="true">▤</span></div><div class="metric-value" id="qtdSeries">—</div><small id="metaSeries">On demand</small></article>
+  </div>
+  <div class="schedule"><div class="schedule-items"><div class="schedule-item"><strong>Ao vivo</strong><span>Diariamente · 05:00</span></div><div class="schedule-item"><strong>VOD</strong><span>A cada 2 dias · 03:00</span></div></div><span class="caption">Horário de Brasília · programação informada</span></div>
+ </section>
+ <div class="grid" id="operacoes">
+  <div class="stack">
+   <section class="card" aria-labelledby="operationTitle">
+    <div class="card-head"><div><h2 id="operationTitle">Operações do robô</h2><p>Dispare atualizações manualmente via GitHub Actions.</p></div><span class="card-icon" aria-hidden="true">↻</span></div>
+    <fieldset id="robotControls" disabled>
+     <div class="action-row"><button class="btn btn-green" id="liveBtn" type="button">Atualizar canais ao vivo</button><button class="btn btn-primary" id="fullBtn" type="button">Atualização completa</button></div>
+    </fieldset>
+    <p class="hint">O GitHub recebe a solicitação; acompanhe o início e o resultado no histórico.</p>
+    <div id="msgDisparo" class="notice" role="status" aria-live="polite"></div>
+    <div class="divider"></div>
+    <div class="pc-info"><div><h3>PC Pai Joaquim</h3><p id="pcStatus">Status indisponível sem conexão.</p></div><span id="pcChip" class="status-chip"><span class="dot"></span><span>—</span></span></div>
+    <fieldset id="pcControls" disabled><div class="action-row"><button class="btn btn-outline" id="pcLiveBtn" type="button">Ao vivo pelo PC</button><button class="btn btn-outline" id="pcFullBtn" type="button">Completa pelo PC</button></div></fieldset>
+    <p class="hint">Envia um comando pendente ao arquivo de controle. A execução depende do agente instalado no computador; o modo completo requer suporte a <code>completo</code>.</p>
+    <div id="msgPC" class="notice" role="status" aria-live="polite"></div>
+   </section>
+   <section class="card" aria-labelledby="sendTitle">
+    <div class="card-head"><div><h2 id="sendTitle">Adicionar servidores</h2><p>Envie listas M3U ou Xtream autorizadas para o robô testar e mesclar.</p></div><span class="card-icon" aria-hidden="true">＋</span></div>
+    <form id="listForm" novalidate>
+     <label class="field-label" for="inputNovasListas">URLs das listas</label>
+     <textarea id="inputNovasListas" placeholder="https://servidor.example/lista.m3u&#10;https://servidor.example/get.php?username=USER&amp;password=SENHA" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off"></textarea>
+     <div class="list-meta" id="listCount">0 linhas preenchidas</div>
+     <button class="btn btn-primary btn-full" id="btnEnviarLista" type="submit" disabled style="margin-top:10px">Enviar para teste e inclusão</button>
+    </form>
+    <p class="hint">Uma URL por linha. Duplicatas são removidas no envio; a verificação e a ordenação dependem do workflow existente. Links com credenciais podem ficar registrados no histórico do workflow: envie somente fontes autorizadas.</p>
+    <div id="msgLista" class="notice" role="status" aria-live="polite"></div>
+    <div id="resumoEnvio" class="summary-box" hidden></div>
+   </section>
+   <section class="card" id="aplicativos" aria-labelledby="appsTitle">
+    <div class="card-head"><div><h2 id="appsTitle">Aplicativos oficiais</h2><p id="appVersion">Versão publicada: consultando...</p></div><span class="card-icon" aria-hidden="true">↓</span></div>
+    <div class="downloads">
+     <a class="download" href="https://raw.githubusercontent.com/stream-net-lab/canais-m3u/main/tv-filmes.apk" rel="noreferrer"><strong>TV &amp; Filmes</strong><small>TV Box / Fire TV</small><span>Baixar APK →</span></a>
+     <a class="download" href="https://raw.githubusercontent.com/stream-net-lab/canais-m3u/main/tv-filmes-celular.apk" rel="noreferrer"><strong>TV &amp; Filmes</strong><small>Celular Android</small><span>Baixar APK →</span></a>
+    </div>
+    <div class="code-group">
+     <div class="code-row"><div><div class="caption">Código Downloader</div><div id="downloaderCode" class="code-value">9158523</div></div><button type="button" class="btn btn-outline copy" id="copyCode">Copiar</button></div>
+     <div class="code-row"><div><div class="caption">Link curto (TV Box)</div><div class="code-value code-link" id="shortLink">http://tinyurl.com/26w6fkqz</div></div><button type="button" class="btn btn-outline copy" id="copyLink">Copiar</button></div>
+    </div>
+    <p id="copyStatus" class="hint" role="status"></p>
+   </section>
+  </div>
+  <div class="stack">
+   <section class="card" aria-labelledby="healthTitle">
+    <div class="card-head"><div><h2 id="healthTitle">Saúde dos links</h2><p>Último relatório disponível no servidor.</p></div><span class="card-icon" aria-hidden="true">◉</span></div>
+    <div class="health-list">
+     <article class="health-row" id="liveHealth"><div class="health-top"><h3>Canais ao vivo</h3><span class="status-chip"><span class="dot"></span><span id="liveHealthState">Sem dados</span></span></div><div class="health-summary" id="liveHealthText">Conecte-se para consultar.</div><details id="liveHealthDetails" class="health-details" hidden><summary id="liveDetailTitle">Canais removidos</summary><p id="liveDetailText"></p></details></article>
+     <article class="health-row" id="vodHealth"><div class="health-top"><h3>Filmes, séries e animes</h3><span class="status-chip"><span class="dot"></span><span id="vodHealthState">Sem dados</span></span></div><div class="health-summary" id="vodHealthText">Conecte-se para consultar.</div><details id="vodHealthDetails" class="health-details" hidden><summary>Servidores offline</summary><p id="vodDetailText"></p></details></article>
+    </div>
+   </section>
+   <section class="card" aria-labelledby="runsTitle">
+    <div class="card-head"><div><h2 id="runsTitle">Últimas execuções</h2><p>Histórico dos cinco workflows mais recentes.</p></div><span class="card-icon" aria-hidden="true">≋</span></div>
+    <div id="listaRuns" class="run-list" aria-live="polite"><p class="empty">Conecte-se para consultar o histórico.</p></div>
+    <button class="btn btn-secondary btn-full" id="runsRefresh" type="button" style="margin-top:13px">↻ Atualizar histórico</button>
+   </section>
+   <section class="card" id="configuracoes" aria-labelledby="settingsTitle">
+    <div class="card-head"><div><h2 id="settingsTitle">Configurações de acesso</h2><p>Autorização GitHub para o repositório privado.</p></div><span class="card-icon" aria-hidden="true">⚙</span></div>
+    <form id="tokenForm" novalidate>
+     <label class="field-label" for="ghToken">GitHub Token</label>
+     <div class="token-field"><input id="ghToken" type="password" placeholder="Cole seu token" spellcheck="false" autocomplete="off" autocapitalize="off"><button type="button" class="btn btn-outline" id="toggleToken" aria-pressed="false">Mostrar</button></div>
+     <label class="check"><input type="checkbox" id="rememberToken"><span>Manter token neste dispositivo. Use somente em um navegador pessoal e confiável.</span></label>
+     <div class="form-actions"><button class="btn btn-primary" type="submit">Conectar / salvar</button><button class="btn btn-danger" id="clearToken" type="button">Desconectar</button></div>
+    </form>
+    <p class="hint" id="tokenStorage">Por padrão, o acesso dura apenas a sessão da aba. O token não é incorporado ao código.</p>
+    <p class="hint">Permissões necessárias para as rotas já usadas: Contents (leitura; escrita para comandos do PC) e Actions (leitura e escrita). Prefira um token limitado ao repositório.</p>
+    <div id="msgToken" class="notice" role="status" aria-live="polite"></div>
+    <div class="divider"></div>
+    <p class="caption">Repositório privado: <strong style="color:var(--text);overflow-wrap:anywhere">stream-net-lab/tvf-core-privado</strong></p>
+    <p class="hint">Lembrete informado na versão anterior: renovar a chave de leitura do app antes de 15/12/2027.</p>
+   </section>
+  </div>
+ </div>
+ <footer><div>Painel administrativo · Interface v5.0.1</div><div>Desenvolvido por <strong>CYBER N3T0</strong></div></footer>
+</main>
+<script>
+'use strict';
+/* Painel TV & Robô — interface v5.0.1. Sem dependências de JavaScript externas. */
+const REPO = 'stream-net-lab/tvf-core-privado';
+const BASE = 'https://stream-net-lab.github.io/canais-m3u';
+const API = 'https://api.github.com/repos/' + REPO;
+const KEY = 'gh_pat_tv';
+const MODE_KEY = 'gh_pat_tv_mode_v5';
+const SESSION_KEY = 'gh_pat_tv_session_v5';
+const TIMEOUT = 20000;
+const $ = id => document.getElementById(id);
+const nf = new Intl.NumberFormat('pt-BR');
+const dateFormat = new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'});
+const shortDate = new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'});
+const metricMeta = {qtdCanais:'metaCanais',qtdAdultos:'metaAdultos',qtdFilmes:'metaFilmes',qtdSeries:'metaSeries'};
+const metricDefault = {qtdCanais:'Catálogo principal',qtdAdultos:'Protegidos por senha',qtdFilmes:'On demand',qtdSeries:'On demand'};
+
+const storage = {
+ get: (type,key) => {try{return window[type].getItem(key)||'';}catch{return '';}},
+ set: (type,key,value) => {try{window[type].setItem(key,value);return true;}catch{return false;}},
+ del: (type,key) => {try{window[type].removeItem(key);return true;}catch{return false;}}
+};
+let token = '';
+let storageMode = 'none';
+let authEpoch = 0;
+let refreshTask = null;
+let refreshController = null;
+let commandTask = null;
+let afterTimers = [];
+let accessState = false;
+
+function initToken(){
+ const saved = storage.get('localStorage',KEY);
+ const remembered = storage.get('localStorage',MODE_KEY)==='remember';
+ const inSession = storage.get('sessionStorage',SESSION_KEY);
+ if(saved && remembered){token=saved;storageMode='local';$('rememberToken').checked=true;}
+ else if(saved){ // Legacy 4.x: migrate into a shorter-lived session instead of leaving a persistent PAT.
+  token = saved;
+  storage.del('localStorage',KEY);
+  storage.del('localStorage',MODE_KEY);
+  storageMode=storage.set('sessionStorage',SESSION_KEY,token)?'session':'memory';
+  setNotice('msgToken','info','Token da versão anterior recuperado para esta sessão. O acesso será consultado novamente.');
+ }else if(inSession){token=inSession;storageMode='session';}
+ updateStorageText();
+}
+function updateStorageText(){
+ const descriptions={
+  none:'Por padrão, o acesso dura apenas a sessão da aba. O token não é incorporado ao código.',
+  local:'Token persistente neste navegador. Isso não equivale a armazenamento criptografado; desconecte ao usar um dispositivo compartilhado.',
+  session:'Token mantido apenas na sessão desta aba. Aplicações da mesma origem ainda podem acessá-lo.',
+  memory:'O navegador não permitiu salvar a sessão; o token está somente em memória e será perdido ao recarregar.'
+ };
+ $('tokenStorage').textContent=descriptions[storageMode];
+ $('ghToken').placeholder=token?'Token configurado (cole outro para substituir)':'Cole seu token';
+}
+function saveToken(value,remember){
+ token=value;
+ storage.del('localStorage',KEY);storage.del('localStorage',MODE_KEY);storage.del('sessionStorage',SESSION_KEY);
+ if(remember&&storage.set('localStorage',KEY,value)&&storage.set('localStorage',MODE_KEY,'remember'))storageMode='local';
+ else{
+  storage.del('localStorage',KEY);storage.del('localStorage',MODE_KEY);
+  storageMode=storage.set('sessionStorage',SESSION_KEY,value)?'session':'memory';
+ }
+ $('rememberToken').checked=storageMode==='local';updateStorageText();
+}
+function abortRead(){
+ authEpoch++;
+ accessState=false;
+ if(refreshController)refreshController.abort();
+ refreshController=null;refreshTask=null;
+ for(const tid of afterTimers)clearTimeout(tid);
+ afterTimers=[];
+}
+function setNotice(id,type,content){
+ const el=$(id);el.className='notice'+(type?' '+type:'');el.textContent=content||'';
+}
+function setChip(el,state,label){
+ el.className='status-chip'+(state?' '+state:'');
+ el.lastElementChild.textContent=label;
+}
+function setConnection(state,label){setChip($('connection'),state,label);}
+function setControls(){
+ const can=!!token&&accessState&&!commandTask&&!refreshTask;
+ $('robotControls').disabled=!can;$('pcControls').disabled=!can;$('btnEnviarLista').disabled=!can;
+ $('refreshBtn').disabled=!!refreshTask||!!commandTask;$('runsRefresh').disabled=!!refreshTask||!!commandTask;
+ $('clearToken').disabled=!!commandTask;
+ $('ghToken').disabled=!!commandTask;$('rememberToken').disabled=!!commandTask;$('tokenForm').querySelector('button[type=submit]').disabled=!!commandTask;
+}
+function textNode(tag,content,cls){
+ const e=document.createElement(tag);if(cls)e.className=cls;e.textContent=String(content??'');return e;
+}
+function validDate(value,compact=false){if(!value)return '—';const d=new Date(value);return isNaN(d.getTime())?'—':(compact?shortDate:dateFormat).format(d);}
+function integer(value){const n=Number(value);return Number.isFinite(n)&&n>=0?Math.floor(n):0;}
+function count(value){return nf.format(integer(value));}
+function endpointLabel(value){ // Do not display paths, URL credentials or tokens from server reports.
+ const raw=String(value??'').trim();
+ try{const u=new URL(raw);if(u.hostname)return u.hostname;}catch{}
+ return raw.replace(/https?:\/\/[^\s•,]+/gi,m=>{try{return new URL(m).hostname;}catch{return '[URL]';}}).replace(/\b(username|password|token|passwd|user|senha)=([^\s&;,]+)/gi,'$1=[oculto]').slice(0,180);
+}
+function displayText(value,max=400){return String(value??'').replace(/https?:\/\/[^\s•,]+/gi,s=>endpointLabel(s)).replace(/\b(username|password|token|passwd|user|senha)=([^\s&;,]+)/gi,'$1=[oculto]').slice(0,max);}
+class ApiError extends Error{constructor(status,message=''){super(message);this.status=status;}}
+function errorText(error){
+ if(error?.pending)return 'Já existe um comando pendente ou em execução. Aguarde a conclusão antes de solicitar outro.';
+ if(error?.unreadable)return 'O comando existente não pôde ser lido. Nenhum comando foi sobrescrito.';
+ if(error instanceof ApiError){
+  const messages={401:'Token inválido, expirado ou revogado.',403:'Acesso recusado ou limite de requisições atingido. Confira as permissões.',404:'Arquivo, workflow ou repositório não encontrado (ou sem acesso).',409:'Conflito de atualização. Consulte o status antes de tentar novamente.',422:'Solicitação rejeitada pelo GitHub. Confira a configuração do workflow.',429:'Limite de requisições atingido.'};
+  return 'GitHub ('+error.status+'): '+(messages[error.status]||'A operação não foi aceita.');
+ }
+ if(error?.name==='AbortError')return 'Consulta interrompida ou tempo limite atingido.';
+ if(error instanceof TypeError)return 'Falha de conexão ou dados inesperados.';
+ return 'Não foi possível concluir a operação.';
+}
+async function request(url,{method='GET',pat='',accept='application/vnd.github+json',body,signal,format='json',notFoundAllowed=false}={}){
+ const controller=new AbortController();
+ const abort=()=>controller.abort();
+ if(signal){if(signal.aborted)abort();else signal.addEventListener('abort',abort,{once:true});}
+ const timer=setTimeout(abort,TIMEOUT);
+ try{
+  const headers={Accept:accept};
+  if(pat)headers.Authorization='Bearer '+pat;
+  if(body!==undefined)headers['Content-Type']='application/json';
+  const res=await fetch(url,{method,headers,body:body===undefined?undefined:JSON.stringify(body),signal:controller.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+  if(res.status===404&&notFoundAllowed)return null;
+  if(!res.ok)throw new ApiError(res.status);
+  if(format==='none'||res.status===204)return null;
+  return format==='text'?await res.text():await res.json();
+ } finally {clearTimeout(timer);if(signal)signal.removeEventListener('abort',abort);}
+}
+function privateContent(path,pat,signal,format='json'){
+ return request(API+'/contents/'+path+'?ref=main&t='+Date.now(),{pat,signal,format,accept:'application/vnd.github.raw+json'});
+}
+function metric(id,value,description){
+ $(id).textContent=value;$(metricMeta[id]).textContent=description||metricDefault[id];
+}
+function renderHealth(kind,data){
+ const live=kind==='live';const id=live?'live':'vod';
+ const node=$(id+'Health');
+ const chip=node.querySelector('.status-chip');
+ const details=$(id+'HealthDetails');details.hidden=true;details.open=false;
+ const desc=$(id+'HealthText');
+ if(!data||typeof data!=='object'||Array.isArray(data)){setChip(chip,'','Sem dados');desc.textContent='Relatório indisponível.';return;}
+ if(live){
+  const active=integer(data.links_ativos),offline=integer(data.links_caidos),removed=integer(data.canais_removidos),filtered=integer(data.canais_24h_filtrados);
+  if(!('links_ativos' in data)&&!('links_caidos' in data)){setChip(chip,'','Sem dados');desc.textContent='Relatório sem contagens.';return;}
+  setChip(chip,(offline||removed)?'warn':active?'ok':'',offline||removed?'Atenção':active?'Normal':'Sem links');
+  desc.textContent=count(active)+' links online · '+count(offline)+' offline descartados'+(removed?' · '+count(removed)+' canais removidos':'')+(filtered?' · '+count(filtered)+' canais 24h filtrados':'');
+  const entries=Array.isArray(data.removidos_amostra)?data.removidos_amostra.slice(0,100):[];
+  if(entries.length){details.hidden=false;$('liveDetailTitle').textContent='Ver amostra de canais removidos';$('liveDetailText').textContent=entries.map(x=>displayText(x,180)).join(' • ');}
+ }else{
+  const active=integer(data.servidores_ativos),offline=integer(data.servidores_caidos);
+  if(!('servidores_ativos' in data)&&!('servidores_caidos' in data)){setChip(chip,'','Sem dados');desc.textContent='Relatório sem contagens.';return;}
+  setChip(chip,offline?'err':active?'ok':'',offline?'Offline detectado':active?'Normal':'Sem servidores');
+  desc.textContent=count(active)+' servidores online · '+count(offline)+' offline';
+  const hosts=Array.isArray(data.hosts_caidos)?data.hosts_caidos.slice(0,100):[];
+  if(hosts.length){details.hidden=false;$('vodDetailText').textContent=hosts.map(endpointLabel).join(' • ');}
+ }
+}
+const pcStates={concluido:['ok','Concluído'],erro:['err','Erro'],pendente:['warn','Pendente'],executando:['warn','Executando'],processando:['warn','Processando'],em_execucao:['warn','Executando']};
+function renderPC(cmd){
+ if(!cmd||typeof cmd!=='object'||Array.isArray(cmd)){setChip($('pcChip'),'','—');$('pcStatus').textContent='Nenhum status disponível.';return;}
+ const state=Object.prototype.hasOwnProperty.call(pcStates,cmd.status)?pcStates[cmd.status]:['','Desconhecido'];
+ setChip($('pcChip'),state[0],state[1]);
+ $('pcStatus').textContent=(cmd.modo==='aovivo'?'Ao vivo':cmd.modo==='completo'?'Completa':displayText(cmd.modo||'Modo não informado',80))+' · '+validDate(cmd.executado_em||cmd.solicitado_em);
+}
+function renderSend(report){
+ const box=$('resumoEnvio');box.replaceChildren();box.hidden=true;
+ if(!report||typeof report!=='object'||Array.isArray(report))return;
+ box.hidden=false;
+ box.append(textNode('strong','Último envio pelo painel'));
+ box.append(textNode('div',validDate(report.data)+' · '+count(report.adicionadas)+' adicionada(s) · '+count(report.rejeitadas)+' rejeitada(s)','list-meta'));
+ for(const item of (Array.isArray(report.detalhes)?report.detalhes.slice(0,100):[])){
+  if(!item||typeof item!=='object')continue;
+  const label=item.status==='adicionada'?'Adicionada':item.status==='duplicada'?'Duplicada':'Rejeitada';
+  box.append(textNode('div',label+' · '+endpointLabel(item.servidor)+' — '+displayText(item.detalhe),'summary-line'));
+ }
+}
+function renderRuns(result,error=null){
+ const box=$('listaRuns');box.replaceChildren();
+ $('lastRun').textContent='Última execução: —';
+ if(error){box.append(textNode('p',errorText(error),'empty'));return;}
+ const runs=Array.isArray(result?.workflow_runs)?result.workflow_runs.slice(0,5):null;
+ if(!runs){box.append(textNode('p','Histórico indisponível.','empty'));return;}
+ if(!runs.length){box.append(textNode('p','Nenhuma execução recente encontrada.','empty'));return;}
+ $('lastRun').textContent='Última execução: '+validDate(runs[0]?.updated_at,true);
+ const conclusions={success:['ok','Sucesso'],failure:['err','Falhou'],cancelled:['warn','Cancelada'],skipped:['','Ignorada'],timed_out:['err','Tempo excedido'],action_required:['warn','Ação necessária'],neutral:['','Neutra'],stale:['warn','Expirada']};
+ const statuses={queued:'Na fila',in_progress:'Executando',waiting:'Aguardando',requested:'Solicitada',pending:'Pendente'};
+ for(const run of runs){
+  if(!run||typeof run!=='object')continue;
+  const [kind,label]=run.status==='completed'?(Object.prototype.hasOwnProperty.call(conclusions,run.conclusion)?conclusions[run.conclusion]:['','Concluída']):['warn',Object.prototype.hasOwnProperty.call(statuses,run.status)?statuses[run.status]:'Em andamento'];
+  const row=textNode('div','','run');const left=textNode('div','');
+  left.append(textNode('div',run.name||'Workflow','run-name'),textNode('div',validDate(run.created_at,true),'run-date'));
+  row.append(left,textNode('span',label,'run-badge '+kind));box.append(row);
+ }
+}
+function parseVod(txt){
+ if(typeof txt!=='string')throw new TypeError('Invalid VOD');
+ let films=0,series=0,valid=0;
+ for(const line of txt.split(/\r?\n/)){
+  if(!line.trim()||line.startsWith('base:'))continue;
+  const p=line.split('\t');
+  if(p.length>=3&&/^\d+$/.test(p[1].trim())&&/^\d+$/.test(p[2].trim())){
+   const f=Number(p[1]),s=Number(p[2]);
+   if(!Number.isSafeInteger(f)||!Number.isSafeInteger(s))continue;
+   films+=f;series+=s;valid++;
+  }
+ }
+ if(!valid&&txt.split(/\r?\n/).some(x=>x.trim()&&!x.startsWith('base:')))throw new TypeError('Invalid VOD');
+ return {films,series};
+}
+function resetPrivate(reason){
+ for(const id of Object.keys(metricMeta))metric(id,'—',reason);
+ renderHealth('live',null);renderHealth('vod',null);renderPC(null);renderSend(null);
+ $('listaRuns').replaceChildren(textNode('p',reason,'empty'));
+ $('lastRun').textContent='Última execução: —';
+}
+async function loadAll(){
+ if(refreshTask)return refreshTask;
+ const epoch=authEpoch,pat=token,controller=new AbortController();
+ refreshController=controller;
+ const signal=controller.signal,begin=Date.now();
+ if(pat){setConnection('warn','Consultando');$('syncText').textContent='Consultando o GitHub...';}
+ else{setConnection('','Não conectado');$('syncText').textContent='Conecte seu token para consultar o catálogo e as execuções.';resetPrivate('Conecte-se para consultar.');}
+ const publicTask=request(BASE+'/versao.json?t='+begin,{signal})
+  .then(v=>{if(epoch===authEpoch)$('appVersion').textContent='Versão publicada: '+(v?.versao?'v'+String(v.versao).replace(/^v/i,''):'não informada');})
+  .catch(()=>{if(epoch===authEpoch)$('appVersion').textContent='Versão publicada indisponível';});
+ const work=(async()=>{
+  if(!pat){await publicTask;return;}
+  const results=await Promise.allSettled([
+   privateContent('data/canais.json',pat,signal),
+   privateContent('data/restritos.json',pat,signal),
+   privateContent('vod/indice.txt',pat,signal,'text'),
+   privateContent('data/saude_links.json',pat,signal),
+   privateContent('data/saude_vod.json',pat,signal),
+   privateContent('data/ultimo_envio_painel.json',pat,signal),
+   privateContent('data/comando_pj.json',pat,signal),
+   request(API+'/actions/runs?per_page=5',{pat,signal})
+  ]);
+  if(epoch!==authEpoch)return;
+  const value=i=>results[i].status==='fulfilled'?results[i].value:null;
+  const misses=results.filter(r=>r.status==='rejected');
+  const failures=misses.length;
+  const hasValidAuth=results.some(r=>r.status==='fulfilled');
+  accessState=hasValidAuth;
+  const arr0=value(0),arr1=value(1);
+  metric('qtdCanais',Array.isArray(arr0)?count(arr0.length):'—',Array.isArray(arr0)?metricDefault.qtdCanais:'Indisponível');
+  metric('qtdAdultos',Array.isArray(arr1)?count(arr1.length):'—',Array.isArray(arr1)?metricDefault.qtdAdultos:'Indisponível');
+  try{const vod=parseVod(value(2));metric('qtdFilmes',count(vod.films));metric('qtdSeries',count(vod.series));}
+  catch{metric('qtdFilmes','—','Indisponível');metric('qtdSeries','—','Indisponível');}
+  renderHealth('live',value(3));renderHealth('vod',value(4));renderSend(value(5));renderPC(value(6));
+  renderRuns(value(7),results[7].status==='rejected'?results[7].reason:null);
+  const stamp=validDate(new Date());
+  if(!hasValidAuth){
+   setConnection('err','Sem acesso');
+   $('syncText').textContent='Não foi possível acessar o repositório privado. '+errorText(misses[0]?.reason);
+   setNotice('msgToken','err',errorText(misses[0]?.reason));
+  }else{
+   setConnection(failures?'warn':'ok',failures?'Acesso parcial':'Conectado');
+   $('syncText').textContent='Consulta concluída em '+stamp+(failures?' · '+failures+' fonte(s) indisponível(is).':'');
+   if(failures)setNotice('msgToken','warn','O token foi aceito, mas algumas fontes não puderam ser consultadas. Confira permissões e arquivos no repositório.');
+   else setNotice('msgToken','ok','Acesso ao repositório confirmado.');
+  }
+  await publicTask;
+ })();
+ refreshTask=work;setControls();
+ try{await work;}catch(e){if(epoch===authEpoch){accessState=false;setConnection('err','Falha na consulta');$('syncText').textContent='Falha ao processar os dados do servidor.';setNotice('msgToken','err',errorText(e));}}
+ finally{if(refreshTask===work){refreshTask=null;refreshController=null;setControls();}}
+}
+function scheduleRefresh(){
+ for(const tid of afterTimers)clearTimeout(tid);
+ afterTimers=[setTimeout(loadAll,5000),setTimeout(loadAll,30000)];
+}
+async function runAction(noticeId,working,action){
+ if(!token||!accessState){setNotice(noticeId,'err','Conecte um token válido e atualize o status antes de executar.');return;}
+ if(commandTask||refreshTask){setNotice(noticeId,'warn','Aguarde a operação atual.');return;}
+ setNotice(noticeId,'info',working);
+ const task=Promise.resolve().then(()=>action(token));commandTask=task;setControls();
+ try{const message=await task;setNotice(noticeId,'ok',message);scheduleRefresh();}
+ catch(e){setNotice(noticeId,'err',errorText(e));}
+ finally{if(commandTask===task){commandTask=null;setControls();}}
+}
+function dispatch(workflow,pat,inputs){
+ if(!['aovivo.yml','atualizar.yml'].includes(workflow))throw new Error('Workflow inválido');
+ const body={ref:'main'};if(inputs)body.inputs=inputs;
+ return request(API+'/actions/workflows/'+workflow+'/dispatches',{method:'POST',pat,body,format:'none'});
+}
+function startRobot(workflow,label){
+ if(!confirm('Enviar a solicitação de '+label+' ao GitHub Actions?'))return;
+ runAction('msgDisparo','Enviando solicitação ao GitHub...',async pat=>{
+  await dispatch(workflow,pat);
+  return 'Solicitação aceita! A execução pode ficar na fila. Acompanhe o resultado no histórico.';
+ });
+}
+function validateLists(raw){
+ const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),urls=[],invalid=[],seen=new Set();
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i];
+  try{
+   const u=new URL(line);
+   if(!/^https?:\/\//i.test(line)||!['http:','https:'].includes(u.protocol)||!u.hostname||/\s/.test(line))throw new Error();
+   if(!seen.has(line)){seen.add(line);urls.push(line);}
+  }catch{invalid.push(i+1);}
+ }
+ return {urls,invalid,duplicates:lines.length-invalid.length-urls.length};
+}
+async function sendLists(e){
+ e.preventDefault();const raw=$('inputNovasListas').value.trim();
+ if(!raw){setNotice('msgLista','warn','Cole pelo menos uma URL.');return;}
+ const {urls,invalid,duplicates}=validateLists(raw);
+ if(invalid.length){setNotice('msgLista','err','Verifique as linhas preenchidas nº '+invalid.join(', ')+'. Cada URL deve iniciar com http:// ou https:// e não conter espaços.');return;}
+ if(!urls.length){setNotice('msgLista','warn','Nenhuma URL válida encontrada.');return;}
+ if(!confirm('Enviar '+urls.length+' lista(s) ao workflow de teste e inclusão?'))return;
+ await runAction('msgLista','Enviando '+urls.length+' lista(s)...',async pat=>{
+  await dispatch('aovivo.yml',pat,{novas_listas:urls.join('\n')});
+  if($('inputNovasListas').value.trim()===raw){$('inputNovasListas').value='';updateListCount();}
+  return urls.length+' lista(s) enviada(s) para processamento'+(duplicates?' ('+duplicates+' duplicata(s) ignorada(s))':'')+'. A inclusão só é confirmada pelo relatório do robô.';
+ });
+}
+function updateListCount(){
+ const lines=$('inputNovasListas').value.split(/\r?\n/).filter(s=>s.trim()).length;
+ $('listCount').textContent=count(lines)+' linha(s) preenchida(s)';
+}
+function utf8Base64(str){
+ const bytes=new TextEncoder().encode(str);let binary='';
+ for(const b of bytes)binary+=String.fromCharCode(b);
+ return btoa(binary);
+}
+function decodeRepoContent(content){
+ if(typeof content!=='string')return null;
+ try{const binary=atob(content.replace(/\s/g,''));return JSON.parse(new TextDecoder().decode(Uint8Array.from(binary,c=>c.charCodeAt(0))));}
+ catch{return null;}
+}
+async function sendPC(mode){
+ if(!confirm('Acionar a atualização '+(mode==='aovivo'?'ao vivo':'completa')+' pelo PC Pai Joaquim?'))return;
+ await runAction('msgPC','Enviando comando ao computador...',async pat=>{
+  const url=API+'/contents/data/comando_pj.json';
+  const cur=await request(url+'?ref=main',{pat,notFoundAllowed:true});
+  if(cur&&!cur.sha)throw new TypeError('Resposta inválida');
+  const old=cur?decodeRepoContent(cur.content):null;
+  if(cur&&!old){const err=new Error('Comando ilegível');err.unreadable=true;throw err;}
+  if(old&&['pendente','executando','processando','em_execucao'].includes(old.status)){
+   const err=new Error('Já existe um comando pendente.');err.pending=true;throw err;
+  }
+  const payload={id:String(Date.now()),modo:mode,novas_listas:'',solicitado_em:new Date().toISOString(),status:'pendente'};
+  const body={message:'Comando painel: '+mode+' (PC Pai Joaquim)',content:utf8Base64(JSON.stringify(payload,null,2)),branch:'main'};
+  if(cur?.sha)body.sha=cur.sha;
+  await request(url,{pat,method:'PUT',body});
+  return 'Comando registrado! O início depende do agente no PC. Consulte o status para confirmar a execução.';
+ });
+}
+async function copyValue(id){
+ const val=$(id).textContent;
+ try{if(!navigator.clipboard||!window.isSecureContext)throw new Error();await navigator.clipboard.writeText(val);$('copyStatus').textContent='Copiado para a área de transferência.';}
+ catch{const selection=window.getSelection();if(selection){const r=document.createRange();r.selectNodeContents($(id));selection.removeAllRanges();selection.addRange(r);}$('copyStatus').textContent='Cópia automática indisponível. Selecione o texto e copie manualmente.';}
+}
+$('tokenForm').addEventListener('submit',e=>{
+ e.preventDefault();if(commandTask)return;
+ const value=$('ghToken').value.trim()||token;
+ if(!value){setNotice('msgToken','warn','Cole seu GitHub Token para conectar.');return;}
+ if(/\s/.test(value)){setNotice('msgToken','err','O token não deve conter espaços ou quebras de linha.');return;}
+ abortRead();saveToken(value,$('rememberToken').checked);$('ghToken').value='';$('ghToken').type='password';$('toggleToken').textContent='Mostrar';$('toggleToken').setAttribute('aria-pressed','false');
+ resetPrivate('Consultando...');
+ for(const id of ['msgDisparo','msgPC','msgLista'])setNotice(id,'','');
+ setNotice('msgToken','info','Validando acesso ao repositório...');loadAll();
+});
+$('clearToken').addEventListener('click',()=>{
+ if(commandTask)return;
+ abortRead();token='';storageMode='none';storage.del('localStorage',KEY);storage.del('localStorage',MODE_KEY);storage.del('sessionStorage',SESSION_KEY);
+ $('ghToken').value='';$('ghToken').type='password';$('toggleToken').textContent='Mostrar';$('toggleToken').setAttribute('aria-pressed','false');$('rememberToken').checked=false;$('inputNovasListas').value='';updateListCount();updateStorageText();
+ for(const id of ['msgDisparo','msgPC','msgLista'])setNotice(id,'','');
+ setNotice('msgToken','info','Token removido deste navegador.');loadAll();
+});
+$('toggleToken').addEventListener('click',()=>{const show=$('ghToken').type==='password';$('ghToken').type=show?'text':'password';$('toggleToken').textContent=show?'Ocultar':'Mostrar';$('toggleToken').setAttribute('aria-pressed',String(show));});
+$('refreshBtn').addEventListener('click',loadAll);$('runsRefresh').addEventListener('click',loadAll);
+$('liveBtn').addEventListener('click',()=>startRobot('aovivo.yml','canais ao vivo'));
+$('fullBtn').addEventListener('click',()=>startRobot('atualizar.yml','atualização completa'));
+$('pcLiveBtn').addEventListener('click',()=>sendPC('aovivo'));
+$('pcFullBtn').addEventListener('click',()=>sendPC('completo'));
+$('listForm').addEventListener('submit',sendLists);$('inputNovasListas').addEventListener('input',updateListCount);
+$('copyCode').addEventListener('click',()=>copyValue('downloaderCode'));$('copyLink').addEventListener('click',()=>copyValue('shortLink'));
+initToken();setControls();loadAll();
+
+// PWA: use Chromium's installation prompt when available, otherwise show manual steps.
+(function setupPWA(){
+ const banner=$('pwaInstall'),button=$('pwaInstallBtn'),status=$('pwaStatus'),instructions=$('pwaInstructions');
+ if(!banner||!button)return;
+ let deferred=null;
+ const media=window.matchMedia?window.matchMedia('(display-mode: standalone)'):null;
+ const isStandalone=()=>!!(media?.matches||navigator.standalone===true);
+ function syncStandalone(){if(isStandalone())banner.hidden=true;}
+ syncStandalone();
+ if(media?.addEventListener)media.addEventListener('change',syncStandalone);
+ window.addEventListener('beforeinstallprompt',e=>{
+   e.preventDefault();deferred=e;
+   if(!isStandalone()){banner.hidden=false;button.disabled=false;instructions.hidden=true;}
+ });
+ window.addEventListener('appinstalled',()=>{deferred=null;banner.hidden=true;});
+ button.addEventListener('click',async()=>{
+   if(!deferred){instructions.hidden=!instructions.hidden;return;}
+   const prompt=deferred;deferred=null;
+   button.disabled=true;
+   try{
+     await prompt.prompt();
+     const choice=await prompt.userChoice;
+     if(choice?.outcome==='accepted')status.textContent='Instalação solicitada. Confira a tela inicial do aparelho.';
+     else{status.textContent='Você pode instalar depois pelo menu do navegador.';instructions.hidden=false;}
+   }catch{
+     status.textContent='Use a opção de instalação do navegador.';instructions.hidden=false;
+   }finally{button.disabled=false;}
+ });
+ if('serviceWorker' in navigator && window.isSecureContext && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+   navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{
+     status.textContent='Cache do aplicativo indisponível. Acesse pelo navegador e confira a publicação.';
+   });
+ }else if(location.protocol==='file:'){
+   status.textContent='Publique o pacote em um endereço HTTPS para instalar como aplicativo.';
+ }
+})();
+
+</script>
+</body>
+</html>
