@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- CSP protege o script único contra injeção de scripts inline. Ao alterar o JavaScript, recalcule o SHA-256 do conteúdo entre <script> e </script>. -->
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XXJtGmOKkwr+efec2jkEN0B+VP109FmAIyRHLDaxQK8='; style-src 'unsafe-inline'; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SpBWSM58RqqWC1c6OYpmRvbhhJy4myAyOsy6XHWlu7w='; style-src 'unsafe-inline'; connect-src https://api.github.com; manifest-src 'self'; worker-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="theme-color" content="#101211">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Painel TV">
-<title>Painel TV & Robô | Multi Source</title>
+<title>Painel TV & Robô | Ultra Capacity</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -203,14 +203,22 @@ footer strong{letter-spacing:1.2px;color:var(--accent);font-size:11px}
 .multi-source-body .health-summary{margin-top:8px}
 #multiData[hidden]{display:none!important}
 @media(max-width:350px){.multi-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.multi-summary article:last-child{grid-column:1/-1}.multi-source-summary{gap:6px}.multi-source-summary .status-chip{font-size:10px}}
+
+.capacity-meter{background:var(--well);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+.capacity-meter[hidden]{display:none!important}
+.capacity-header{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px}
+.capacity-header strong:last-child{color:var(--jade);font-variant-numeric:tabular-nums}
+.capacity-meter.at-limit .capacity-header strong:last-child{color:var(--warn)}
+.capacity-meter progress{display:block;width:100%;height:9px;margin:10px 0 7px;accent-color:var(--jade)}
+.capacity-meter.at-limit progress{accent-color:var(--warn)}
 </style>
 </head>
 <body>
 <header class="topbar">
  <div class="top-inner">
-  <div class="brand"><div class="brand-mark">TV</div><div><strong>PAINEL TV &amp; ROBÔ</strong><small>Multi Source</small></div></div>
+  <div class="brand"><div class="brand-mark">TV</div><div><strong>PAINEL TV &amp; ROBÔ</strong><small>Ultra Capacity</small></div></div>
   <nav class="nav" aria-label="Navegação principal"><a href="#inicio">Visão geral</a><a href="#multi-source">Fontes</a><a href="#monitor">Monitor</a><a href="#analise-local">Importar M3U</a><a href="#operacoes">Operações</a><a href="#fontes">Gerenciar</a><a href="#configuracoes">Configurações</a></nav>
-  <div class="top-actions"><span class="version">v6.5.0</span><a class="status-chip" id="connection" href="#configuracoes"><span class="dot"></span><span id="connectionText">Não conectado</span></a></div>
+  <div class="top-actions"><span class="version">v6.5.1</span><a class="status-chip" id="connection" href="#configuracoes"><span class="dot"></span><span id="connectionText">Não conectado</span></a></div>
  </div>
 </header>
 <main class="container" id="inicio">
@@ -230,6 +238,11 @@ footer strong{letter-spacing:1.2px;color:var(--accent);font-size:11px}
     <article><small>Fontes no relatório</small><strong id="multiCount">—</strong></article>
     <article><small>M3U completas</small><strong id="multiComplete">—</strong></article>
     <article><small>URLs compartilhadas</small><strong id="multiShared">—</strong></article>
+   </div>
+   <div id="capacityMeter" class="capacity-meter" hidden>
+    <div class="capacity-header"><strong>Capacidade M3U utilizada</strong><strong id="capacityProgressPercent">—</strong></div>
+    <progress id="capacityProgress" max="1" value="0" aria-label="Capacidade global de entradas M3U utilizadas"></progress>
+    <p class="caption" id="capacityProgressLabel">—</p>
    </div>
    <div id="multiWarning" class="notice" role="status"></div>
    <div class="multi-filter"><label for="multiFilter">Exibir fontes</label><select id="multiFilter"><option value="todas">Todas</option><option value="completas">Sem alertas</option><option value="atencao">Com alertas</option></select></div>
@@ -285,7 +298,7 @@ footer strong{letter-spacing:1.2px;color:var(--accent);font-size:11px}
  </section>
  <section class="card hybrid-card" aria-labelledby="apiTitle">
   <div class="section-header"><h2 id="apiTitle">Catálogo estruturado · API</h2><span id="apiStatus" class="status-chip">Aguardando consulta</span></div>
-  <p class="caption" id="apiHint">Execute o núcleo 6.5.0 para consultar fontes Xtream autorizadas via HTTPS.</p>
+  <p class="caption" id="apiHint">Execute o núcleo 6.5.1 para consultar fontes Xtream autorizadas via HTTPS.</p>
   <div class="metrics hybrid-metrics">
    <article class="metric"><div class="metric-top">Canais de TV <span class="metric-symbol">▣</span></div><div class="metric-value" id="apiLive">—</div><small>Itens de TV na API</small></article>
    <article class="metric"><div class="metric-top">Rádios <span class="metric-symbol">♫</span></div><div class="metric-value" id="apiRadio">—</div><small>Identificados por metadados</small></article>
@@ -359,7 +372,7 @@ footer strong{letter-spacing:1.2px;color:var(--accent);font-size:11px}
    </section>
   </div>
  </div>
- <footer><span>Painel TV &amp; Robô · v6.5.0 Multi Source</span><span>Desenvolvido por <strong>CYBER N3T0</strong></span></footer>
+ <footer><span>Painel TV &amp; Robô · v6.5.1 Ultra Capacity</span><span>Desenvolvido por <strong>CYBER N3T0</strong></span></footer>
 </main>
 <script>
 'use strict';
@@ -456,7 +469,7 @@ function renderHybrid(h){
  const state=h?.status;
  const labels={ok:'API consultada',parcial:'Consulta parcial',indisponivel:'API indisponível',sem_fontes_compativeis:'Sem fonte Xtream'};
  const status=$('apiStatus');status.textContent=labels[state]||'Aguardando consulta';status.className='status-chip'+(state==='ok'?' ok':state==='parcial'||state==='indisponivel'?' warn':'');
- $('apiHint').textContent=!h?'Execute o núcleo 6.5.0 para consultar fontes Xtream autorizadas via HTTPS.':state==='sem_fontes_compativeis'?'Nenhuma fonte sigilosa HTTPS no formato Xtream foi reconhecida. O catálogo M3U continua disponível.':state==='indisponivel'?'A API não retornou dados utilizáveis. Consulte o diagnóstico abaixo. O catálogo M3U continua independente.':state==='parcial'?'Algumas consultas falharam ou atingiram limites. Os totais disponíveis são parciais.':'Consulta de metadados concluída. Os números abaixo NÃO são somados ao catálogo M3U.';
+ $('apiHint').textContent=!h?'Execute o núcleo 6.5.1 para consultar fontes Xtream autorizadas via HTTPS.':state==='sem_fontes_compativeis'?'Nenhuma fonte sigilosa HTTPS no formato Xtream foi reconhecida. O catálogo M3U continua disponível.':state==='indisponivel'?'A API não retornou dados utilizáveis. Consulte o diagnóstico abaixo. O catálogo M3U continua independente.':state==='parcial'?'Algumas consultas falharam ou atingiram limites. Os totais disponíveis são parciais.':'Consulta de metadados concluída. Os números abaixo NÃO são somados ao catálogo M3U.';
  const coverage=h?.cobertura;
  $('apiCoverage').textContent=h?.contas_distintas?('Contas consultáveis: '+fmt(h.contas_distintas)+' · Restritos identificados (subconjunto): '+fmt(c.restritos)+' · '+(h.categorias_incompletas?'Categorias incompletas; rádio e restrições podem estar subestimados. ':'')+(Object.values(coverage||{}).some(x=>x.vazias)?'Uma ou mais categorias retornaram lista vazia. ':'')+'IDs somados por conta, sem deduplicação entre contas. Não confirma reprodução.'):'—';
  const detail=$('apiDetails');detail.replaceChildren();
@@ -565,7 +578,8 @@ function resetMulti(message='Conecte-se para consultar.'){
  multiReport=null;$('multiStatus').textContent='Aguardando';$('multiStatus').className='status-chip';
  $('multiHint').textContent=message;$('multiData').hidden=true;
  $('multiList').replaceChildren();$('multiPairs').replaceChildren();$('multiFilter').value='todas';
- for(const id of ['multiCount','multiComplete','multiShared'])$(id).textContent='—';
+ for(const id of ['multiCount','multiComplete','multiShared','capacityProgressLabel','capacityProgressPercent'])$(id).textContent='—';
+ $('capacityProgress').max=1;$('capacityProgress').value=0;$('capacityMeter').hidden=true;$('capacityMeter').className='capacity-meter';
  notice('multiWarning','','');
 }
 function multiAttention(row){
@@ -641,7 +655,7 @@ function renderMultiList(){
 }
 $('multiFilter').addEventListener('change',renderMultiList);
 function renderMulti(data){
- resetMulti(data?'Atualize o núcleo para a versão 6.5 e execute o robô.':'Conecte-se para consultar.');
+ resetMulti(data?'Atualize o núcleo para a versão 6.5.1 e execute o robô.':'Conecte-se para consultar.');
  const m=data?.multi_source;
  if(!m||m.schema!==1)return;
  multiReport=m;
@@ -655,7 +669,16 @@ function renderMulti(data){
  $('multiCount').textContent=fmt(rows.length);
  $('multiComplete').textContent=fmt(complete);
  $('multiShared').textContent=fmt(m.total_compartilhadas);
+ const cap=Number(data.limite_entradas),used=Number(data.total);
+ if(Number.isSafeInteger(cap)&&cap>0&&Number.isSafeInteger(used)&&used>=0){
+  const percent=Math.min(100,100*used/cap);
+  $('capacityMeter').hidden=false;$('capacityMeter').className='capacity-meter'+(data.limite_catalogo_atingido?' at-limit':'');
+  $('capacityProgress').max=cap;$('capacityProgress').value=Math.min(cap,used);
+  $('capacityProgressLabel').textContent=fmt(used)+' de '+fmt(cap)+' entradas únicas M3U';
+  $('capacityProgressPercent').textContent=percent.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+ }
  const msgs=[];
+ if(data.limite_catalogo_atingido)msgs.push('Limite global de '+fmt(data.limite_entradas)+' entradas M3U atingido. As fontes restantes podem estar incompletas.');
  if(m.sobreposicao_parcial)msgs.push('Sobreposição parcial: houve fontes incompletas, não consultadas ou limite atingido.');
  if(m.duplicadas_configuracao)msgs.push(fmt(m.duplicadas_configuracao)+' URL(s) repetidas na configuração foram ignoradas.');
  if(data.fontes?.invalidas_sigilosas)msgs.push(fmt(data.fontes.invalidas_sigilosas)+' fonte(s) sigilosa(s) inválida(s): verifique HTTPS e códigos F01–F20.');
@@ -669,7 +692,7 @@ function renderMulti(data){
   row.append(element('strong','',(names.get(p.a)||'Fonte '+fmt(p.a))+' × '+(names.get(p.b)||'Fonte '+fmt(p.b))),element('p','list-meta',fmt(p.entradas)+' URLs em comum'));
   pairs.append(row);
  }
- if(!pairRows.length)pairs.textContent='Nenhuma URL exatamente igual entre as fontes consultadas.';
+ if(!pairRows.length)pairs.textContent=m.sobreposicao_parcial?'Nenhuma URL idêntica encontrada na parte consultada. A comparação não está completa.':'Nenhuma URL exatamente igual entre as fontes consultadas.';
  renderMultiList();
 }
 
@@ -725,7 +748,7 @@ function renderCatalog(data){
  if(!$('changesBox').hidden){for(const row of data.alteracoes){const msg='Linha '+fmt(row.linha)+': '+(statusLabels[row.status]||'Status indisponível')+(row.motivo?' — '+describeReason(row.motivo):'');changes.append(element('div','summary-line',msg));}}
  let warning='';if(data.limite_catalogo_atingido)warning='Limite de '+fmt(data.limite_entradas??80000)+' entradas atingido. As contagens podem estar incompletas.';
  if(data.parcial&&!data.limite_catalogo_atingido)warning='Relatório parcial: uma ou mais fontes não foram processadas integralmente. Consulte os detalhes.';
- if(data.versao!=='6.5.0')warning+=(warning?' ':'')+'Atualize o núcleo para 6.5.0 para ativar o Multi Source.';
+ if(data.versao!=='6.5.1')warning+=(warning?' ':'')+'Atualize o núcleo para 6.5.1 para ativar a capacidade ampliada.';
  if(data.fontes.invalidas_sigilosas||data.fontes.excedentes_sigilosas)warning+=(warning?' ':'')+'Existem fontes sigilosas inválidas ou acima do limite.';
  notice('catalogWarning',warning?'warn':'',warning);
 }
